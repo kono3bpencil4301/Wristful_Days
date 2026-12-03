@@ -185,8 +185,7 @@ func try_start_ready_actions(now_minute: int) -> Array[Dictionary]:
 
 func activate_prepared(now_minute: int) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
-	var ids: Array[int] = _instances.keys()
-	ids.sort()
+	var ids: Array[int] = _active_instance_ids()
 	for id: int in ids:
 		var instance: ActionInstanceScript = _instances[id]
 		if instance.status == ActionInstanceScript.Status.PREPARING and _spatial_port.all_arrived(instance.participants):
@@ -200,8 +199,7 @@ func step_running(
 	characters: Dictionary[StringName, CharacterStateScript]
 ) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
-	var instance_ids: Array[int] = _instances.keys()
-	instance_ids.sort()
+	var instance_ids: Array[int] = _active_instance_ids()
 	for instance_id: int in instance_ids:
 		var instance: ActionInstanceScript = _instances[instance_id]
 		if instance.status == ActionInstanceScript.Status.PREPARING:
@@ -280,8 +278,7 @@ func cancel_actor_action(actor_id: StringName, now_minute: int, reason: StringNa
 
 func cancel_all(now_minute: int, reason: StringName) -> Array[Dictionary]:
 	var events: Array[Dictionary] = []
-	var instance_ids: Array[int] = _instances.keys()
-	instance_ids.sort()
+	var instance_ids: Array[int] = _active_instance_ids()
 	for instance_id: int in instance_ids:
 		var event: Dictionary = cancel_action(instance_id, now_minute, reason)
 		if not event.is_empty():
@@ -346,8 +343,7 @@ func get_feasible_action_ids(actor_id: StringName) -> Array[StringName]:
 
 func get_snapshot() -> Dictionary:
 	var running: Array[Dictionary] = []
-	var instance_ids: Array[int] = _instances.keys()
-	instance_ids.sort()
+	var instance_ids: Array[int] = _active_instance_ids()
 	for instance_id: int in instance_ids:
 		var instance: ActionInstanceScript = _instances[instance_id]
 		if instance.status == ActionInstanceScript.Status.RUNNING or instance.status == ActionInstanceScript.Status.PREPARING:
@@ -515,3 +511,15 @@ func _sorted_schedules() -> Array[ScheduleEntryScript]:
 		return String(a.schedule_id) < String(b.schedule_id)
 	)
 	return result
+
+
+# 每位角色最多认领一个实例；联合行动须去重，再排序以保持原有结算顺序。
+func _active_instance_ids() -> Array[int]:
+	var seen: Dictionary = {}
+	var ids: Array[int] = []
+	for id: int in _running_by_actor.values():
+		if not seen.has(id):
+			seen[id] = true
+			ids.append(id)
+	ids.sort()
+	return ids
