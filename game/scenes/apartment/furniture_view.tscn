@@ -3,12 +3,13 @@
 [ext_resource type="Script" path="res://scenes/apartment/furniture_view.gd" id="1"]
 
 [node name="Furniture" type="Node2D"]
+y_sort_enabled = true
 script = ExtResource("1")
 
-[node name="Back" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(-30, -16, 0, -31, 30, -16, 0, 0)
-color = Color(0.63, 0.49, 0.35, 1)
+[node name="Tiles" type="Node2D" parent="."]
+y_sort_enabled = true
 
-[node name="Front" type="Polygon2D" parent="."]
-polygon = PackedVector2Array(-30, -16, 0, 0, 30, -16, 30, 0, 0, 16, -30, 0)
-color = Color(0.4, 0.29, 0.22, 1)
+[node name="Facing" type="Polygon2D" parent="."]
+position = Vector2(0, -18)
+polygon = PackedVector2Array(12, 0, -5, -5, -5, 5)
+color = Color(1, 0.9, 0.3, 1)

@@ -58,6 +58,18 @@ func _ready() -> void:
 	scene.map_view.cell_hovered.emit(Vector2i(5, 4))
 	_check(scene.map_view.preview_ok and scene.map_view.preview_cells.has(Vector2i(6, 4)), "移动预览高亮目标占地")
 	_check(scene.apartment.snapshot() == before_preview, "移动预览不改变家具或占地")
+	var moved_id: StringName = scene.selected_id
+	scene.get_node("CanvasLayer/Panel/Contents/Placement/Rotate").pressed.emit()
+	scene._handle_apartment_cell(Vector2i(5, 4))
+	scene.get_node("CanvasLayer/Panel/Contents/Controls/Step").pressed.emit()
+	var item = scene.apartment.furniture[moved_id]
+	var view = scene.furniture_views[moved_id]
+	_check(item.anchor_cell == Vector2i(5, 4) and item.rotation_deg == 90, "移动旋转命令已提交")
+	_check(view.get_visual_offsets().has(Vector2i.ZERO) and view.get_visual_offsets().has(Vector2i(0, 1)), "多格视觉占地跟随旋转")
+	_check(view.get_visual_offsets().size() == item.occupied_cells(scene.apartment.definitions[item.type_id]).size(), "视觉格数与逻辑占地一致")
+	_check(view.position.is_equal_approx(scene.map_view.position + scene.map_view.projection.cell_center(item.anchor_cell)), "视觉锚点跟随逻辑位置")
+	var expected_angle: float = scene.map_view.projection.grid_to_local(Vector2.DOWN).angle()
+	_check(is_equal_approx(view.facing.rotation, expected_angle), "朝向标记随逻辑旋转")
 	scene.queue_free()
 	if failures == 0: print("T2 apartment debug UI tests passed")
 	test_finished.emit(failures == 0)

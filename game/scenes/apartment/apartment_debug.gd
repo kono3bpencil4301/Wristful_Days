@@ -169,6 +169,7 @@ func _sync_furniture() -> void:
 			furniture_views[id] = view
 		var item = apartment.furniture[id]
 		furniture_views[id].position = map_view.position + map_view.projection.cell_center(item.anchor_cell)
+		furniture_views[id].configure(item, apartment.definitions[item.type_id], map_view.projection)
 
 func _update_actors() -> void:
 	for pair: Array in [[&"streamer", streamer_view], [&"artist", artist_view]]:

@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[node name="FurnitureTile" type="Node2D"]
+
+[node name="Top" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-30, -16, 0, -31, 30, -16, 0, 0)
+color = Color(0.63, 0.49, 0.35, 1)
+
+[node name="Front" type="Polygon2D" parent="."]
+polygon = PackedVector2Array(-30, -16, 0, 0, 30, -16, 30, 0, 0, 16, -30, 0)
+color = Color(0.4, 0.29, 0.22, 1)
