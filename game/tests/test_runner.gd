@@ -7,7 +7,10 @@ const TEST_SCRIPTS: Array[Script] = [
 	preload("res://tests/t1_action_test.gd"),
 	preload("res://tests/t1_autonomy_test.gd"),
 	preload("res://tests/t1_controller_test.gd"),
-	preload("res://tests/t1_year_test.gd")
+	preload("res://tests/t1_year_test.gd"),
+	preload("res://tests/t2_projection_test.gd"),
+	preload("res://tests/t2_grid_placement_test.gd"),
+	preload("res://tests/t2_pathfinding_test.gd")
 ]
 
 var _next_test_index: int = 0
