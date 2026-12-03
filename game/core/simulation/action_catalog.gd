@@ -40,6 +40,9 @@ static func make_default_definitions() -> Dictionary[StringName, ActionDefScript
 		"energy": -0.3,
 		"wrist_fatigue": 0.3
 	}, &"work")
+	var capabilities: Dictionary = {&"sleep": &"sleep_slot", &"rest": &"rest_slot", &"eat": &"eat_slot", &"train": &"stream_workstation", &"stream": &"stream_workstation", &"draw": &"draw_workstation", &"practice": &"draw_workstation", &"together": &"together_slot", &"use_shared_pc": &"shared_workstation"}
+	for id in capabilities:
+		definitions[id].required_capability = capabilities[id]
 	return definitions
 
 

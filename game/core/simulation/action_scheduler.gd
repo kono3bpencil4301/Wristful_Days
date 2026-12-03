@@ -19,6 +19,7 @@ var _running_by_actor: Dictionary[StringName, int] = {}
 var _requests: Array[Dictionary] = []
 var _schedules: Array[ScheduleEntryScript] = []
 var _occurrences: Dictionary[StringName, bool] = {}
+var _spatial_port = null
 var _next_request_id: int = 1
 var _next_instance_id: int = 1
 
@@ -32,6 +33,11 @@ func _init(
 	_characters = characters.duplicate()
 	_executor = ActionExecutorScript.new(_definitions)
 	_reservations = reservations if reservations != null else ResourceReservationsScript.new()
+
+
+func set_spatial_port(port) -> void:
+	_spatial_port = port
+	if port != null: port.bind_reservations(_reservations)
 
 
 func enqueue_action(
@@ -130,10 +136,33 @@ func try_start_ready_actions(now_minute: int) -> Array[Dictionary]:
 		instance.instance_id = _next_instance_id
 		instance.definition_id = action_id
 		instance.participants = actors.duplicate()
-		if not _reservations.try_reserve(definition.resource_ids, instance.instance_id):
+		var plan: Dictionary = {}
+		var resources: Array[StringName] = definition.resource_ids.duplicate()
+		if _spatial_port != null and definition.required_capability != &"":
+			plan = _spatial_port.plan(actors, definition, _reservations)
+			if not plan.get("ok", false):
+				retained.append(request)
+				continue
+			for choice in plan.assignments:
+				var id: StringName = choice.resource
+				if not resources.has(id): resources.append(id)
+				instance.spatial_resources.append(id)
+				var device: StringName = choice.get("device", &"")
+				if device != &"" and not resources.has(device):
+					resources.append(device)
+					instance.spatial_resources.append(device)
+		if not _reservations.try_reserve(resources, instance.instance_id):
 			retained.append(request)
 			continue
-		if not _executor.try_start(instance, now_minute):
+		instance.accepted_at = now_minute
+		if not plan.is_empty():
+			if not _spatial_port.begin_preparation(plan):
+				_reservations.release_owned_by(instance.instance_id)
+				retained.append(request)
+				continue
+			if not _spatial_port.all_arrived(actors):
+				instance.status = ActionInstanceScript.Status.PREPARING
+		if instance.status == ActionInstanceScript.Status.PENDING and not _executor.try_start(instance, now_minute):
 			_reservations.release_owned_by(instance.instance_id)
 			retained.append(request)
 			continue
@@ -142,14 +171,27 @@ func try_start_ready_actions(now_minute: int) -> Array[Dictionary]:
 		_instances[instance.instance_id] = instance
 		for actor_id: StringName in actors:
 			_running_by_actor[actor_id] = instance.instance_id
+		var event_type: StringName = &"action_preparing" if instance.status == ActionInstanceScript.Status.PREPARING else &"action_started"
 		events.append(_event(
-			&"action_started",
+			event_type,
 			now_minute,
 			actors,
 			instance.instance_id,
 			{"action_id": action_id, "source": source}
 		))
 	_requests = retained
+	return events
+
+
+func activate_prepared(now_minute: int) -> Array[Dictionary]:
+	var events: Array[Dictionary] = []
+	var ids: Array[int] = _instances.keys()
+	ids.sort()
+	for id: int in ids:
+		var instance: ActionInstanceScript = _instances[id]
+		if instance.status == ActionInstanceScript.Status.PREPARING and _spatial_port.all_arrived(instance.participants):
+			if _executor.try_start(instance, now_minute):
+				events.append(_event(&"action_started", now_minute, instance.participants, id, {"action_id": instance.definition_id}))
 	return events
 
 
@@ -162,6 +204,17 @@ func step_running(
 	instance_ids.sort()
 	for instance_id: int in instance_ids:
 		var instance: ActionInstanceScript = _instances[instance_id]
+		if instance.status == ActionInstanceScript.Status.PREPARING:
+			var movement_result: Dictionary = _spatial_port.step_preparation(instance.participants)
+			instance.preparation_minutes += GameClockScript.TICK_MINUTES
+			if not movement_result.get("ok", false):
+				_executor.fail(instance, movement_result.get("reason", &"path_failed"), now_minute + GameClockScript.TICK_MINUTES)
+				_release_instance(instance)
+				events.append(_event(&"action_failed", now_minute + GameClockScript.TICK_MINUTES, instance.participants, instance_id, {"action_id": instance.definition_id, "reason": instance.finish_reason}))
+			else:
+				for actor_id in movement_result.arrived:
+					events.append(_event(&"actor_arrived", now_minute + GameClockScript.TICK_MINUTES, [actor_id], instance_id, {}))
+			continue
 		if instance.status != ActionInstanceScript.Status.RUNNING:
 			continue
 		if not _executor.step(instance, characters):
@@ -297,7 +350,7 @@ func get_snapshot() -> Dictionary:
 	instance_ids.sort()
 	for instance_id: int in instance_ids:
 		var instance: ActionInstanceScript = _instances[instance_id]
-		if instance.status == ActionInstanceScript.Status.RUNNING:
+		if instance.status == ActionInstanceScript.Status.RUNNING or instance.status == ActionInstanceScript.Status.PREPARING:
 			running.append(instance.snapshot())
 	var schedules: Array[Dictionary] = []
 	for entry: ScheduleEntryScript in _sorted_schedules():
@@ -372,7 +425,10 @@ func _can_start(actor_ids: Array[StringName], definition: ActionDefScript) -> bo
 	for actor_id: StringName in actor_ids:
 		if is_actor_busy(actor_id):
 			return false
-	return _reservations.can_reserve(definition.resource_ids, 2147483647)
+	if not _reservations.can_reserve(definition.resource_ids, 2147483647): return false
+	if _spatial_port != null and definition.required_capability != &"":
+		return _spatial_port.plan(actor_ids, definition, _reservations).get("ok", false)
+	return true
 
 
 func _get_block_reason(actor_ids: Array[StringName], definition: ActionDefScript) -> StringName:
@@ -381,6 +437,10 @@ func _get_block_reason(actor_ids: Array[StringName], definition: ActionDefScript
 			return &"actor_busy"
 	if not _reservations.can_reserve(definition.resource_ids, 2147483647):
 		return &"resource_busy"
+	if _spatial_port != null and definition.required_capability != &"":
+		var plan: Dictionary = _spatial_port.plan(actor_ids, definition, _reservations)
+		if not plan.get("ok", false):
+			return StringName(plan.get("reason", &"spatial_unavailable"))
 	return &"unknown"
 
 
@@ -401,6 +461,8 @@ func _feasible_participants(actor_id: StringName, definition: ActionDefScript) -
 
 
 func _release_instance(instance: ActionInstanceScript) -> void:
+	if _spatial_port != null and not instance.spatial_resources.is_empty():
+		_spatial_port.clear_preparation(instance.participants)
 	_reservations.release_owned_by(instance.instance_id)
 	for actor_id: StringName in instance.participants:
 		if _running_by_actor.get(actor_id, 0) == instance.instance_id:

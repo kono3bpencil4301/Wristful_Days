@@ -4,6 +4,7 @@ extends RefCounted
 signal layout_changed(revision: int)
 var apartment: ApartmentState
 var reservations: ResourceReservations
+var _undo_history: Array[Dictionary] = []
 
 func _init(state: ApartmentState, resource_table: ResourceReservations = null) -> void:
 	apartment = state
@@ -44,6 +45,7 @@ func apply(command: Dictionary) -> Dictionary:
 		_:
 			return _result(false, &"invalid_command", [])
 	if not result.ok: return result
+	var previous: FurnitureInstance = apartment.furniture.get(id)
 	if operation != &"place":
 		apartment.grid.clear_owner(id)
 		apartment.furniture.erase(id)
@@ -53,8 +55,32 @@ func apply(command: Dictionary) -> Dictionary:
 		apartment.used_furniture_ids[id] = true
 		apartment.grid.set_occupancy(candidate.occupied_cells(definition), id, definition.blocks_walk)
 	apartment.grid.revision += 1
+	_undo_history.append({"id": id, "operation": operation, "previous": previous})
 	layout_changed.emit(apartment.grid.revision)
 	result.layout_revision = apartment.grid.revision
+	return result
+
+# 撤销仍须通过当前布局与占用校验，失败不改变历史或布局。
+func undo() -> Dictionary:
+	if _undo_history.is_empty(): return _result(false, &"nothing_to_undo", [])
+	var entry: Dictionary = _undo_history.back()
+	var id: StringName = entry.id
+	if _busy(id): return _result(false, &"resource_busy", [])
+	var previous: FurnitureInstance = entry.previous
+	var ignored: StringName = id if apartment.furniture.has(id) else &""
+	var result := _validate(previous, ignored)
+	if not result.ok: return result
+	if ignored != &"":
+		apartment.grid.clear_owner(id)
+		apartment.furniture.erase(id)
+	if previous != null:
+		var definition: FurnitureDef = apartment.definitions[previous.type_id]
+		apartment.furniture[id] = previous
+		apartment.grid.set_occupancy(previous.occupied_cells(definition), id, definition.blocks_walk)
+	_undo_history.pop_back()
+	apartment.grid.revision += 1
+	result.layout_revision = apartment.grid.revision
+	layout_changed.emit(apartment.grid.revision)
 	return result
 
 func _busy(id: StringName) -> bool:

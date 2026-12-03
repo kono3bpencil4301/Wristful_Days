@@ -14,7 +14,7 @@ func _init(definitions: Dictionary[StringName, ActionDefScript]) -> void:
 
 
 func try_start(instance: ActionInstanceScript, now_minute: int) -> bool:
-	if instance.status != ActionInstanceScript.Status.PENDING:
+	if instance.status != ActionInstanceScript.Status.PENDING and instance.status != ActionInstanceScript.Status.PREPARING:
 		return false
 	if not _definitions.has(instance.definition_id):
 		return false

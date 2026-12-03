@@ -5,6 +5,7 @@ const GameClockScript = preload("res://core/clock/game_clock.gd")
 const CharacterStateScript = preload("res://core/state/character_state.gd")
 
 @export var action_id: StringName
+@export var required_capability: StringName = &""
 @export var duration_minutes: int = 30
 @export var participant_count: int = 1
 @export var resource_ids: Array[StringName] = []
@@ -41,6 +42,7 @@ func validate() -> bool:
 func snapshot() -> Dictionary:
 	return {
 		"action_id": action_id,
+		"required_capability": required_capability,
 		"duration_minutes": duration_minutes,
 		"participant_count": participant_count,
 		"resource_ids": resource_ids.duplicate(),

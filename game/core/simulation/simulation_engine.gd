@@ -24,6 +24,7 @@ var _characters: Dictionary[StringName, CharacterStateScript] = {}
 var _definitions: Dictionary[StringName, ActionDefScript] = {}
 var _personas: Dictionary[StringName, PersonaBuildScript] = {}
 var _scheduler: ActionSchedulerScript
+var _spatial_port = null
 var _utility_ai: UtilityAIScript
 var _autonomy_enabled: bool = true
 var _commands: Array[Dictionary] = []
@@ -51,6 +52,11 @@ func _init(
 	_personas = _copy_personas(personas)
 	_scheduler = ActionSchedulerScript.new(_definitions, _characters)
 	_utility_ai = UtilityAIScript.new(_definitions, _personas)
+
+
+func set_spatial_port(port) -> void:
+	_spatial_port = port
+	_scheduler.set_spatial_port(port)
 
 
 func submit_command(command: Dictionary) -> bool:
@@ -109,6 +115,7 @@ func _perform_tick() -> bool:
 	var now_minute: int = _clock.get_elapsed_minutes()
 	var tick_events: Array[Dictionary] = []
 	_process_commands(now_minute, tick_events)
+	_append_events(tick_events, _scheduler.activate_prepared(now_minute))
 
 	var calendar: Dictionary = _clock.get_calendar()
 	var day_index: int = _clock.get_day_index()
@@ -166,6 +173,7 @@ func get_snapshot() -> Dictionary:
 		"characters": character_snapshots,
 		"personas": persona_snapshots,
 		"scheduler": _scheduler.get_snapshot(),
+		"spatial": _spatial_port.snapshot() if _spatial_port != null else {},
 		"autonomy_enabled": _autonomy_enabled,
 		"event_counts": _event_counts.duplicate(),
 		"recent_events": _copy_event_history()
@@ -264,6 +272,12 @@ func _process_commands(now_minute: int, events: Array[Dictionary]) -> void:
 				accepted = _scheduler.add_schedule_entry(command["entry"])
 			&"remove_schedule_entry":
 				accepted = _scheduler.remove_schedule_entry(command["schedule_id"])
+			&"place_furniture":
+				if _spatial_port != null:
+					var result: Dictionary = _spatial_port.apply_placement(command["placement"])
+					accepted = result.get("ok", false)
+					var event_type: StringName = &"layout_changed" if accepted else &"placement_rejected"
+					_record_event(events, event_type, now_minute, [], 0, result)
 			&"set_autonomy":
 				_autonomy_enabled = command["enabled"]
 				accepted = true
@@ -335,6 +349,8 @@ func _validate_command_shape(command_type: StringName, command: Dictionary) -> b
 			return command.get("schedule_id", &"") != &""
 		&"set_autonomy":
 			return typeof(command.get("enabled")) == TYPE_BOOL
+		&"place_furniture":
+			return _spatial_port != null and command.get("placement") is Dictionary
 	return false
 
 
@@ -345,7 +361,8 @@ func _is_supported_command(command_type: StringName) -> bool:
 		&"cancel_actor_action",
 		&"add_schedule_entry",
 		&"remove_schedule_entry",
-		&"set_autonomy"
+		&"set_autonomy",
+		&"place_furniture"
 	]
 
 

@@ -63,5 +63,17 @@ func _ready() -> void:
 		push_error("t2_grid_placement_test.gd failed at check 27")
 		test_finished.emit(false)
 		return
+	if service.apply(cmd).ok:
+		push_error("Removed instance ID must not be reused")
+		test_finished.emit(false)
+		return
+	if not service.undo().ok or g.get_owner(Vector2i(2, 2)) != &"desk_1":
+		push_error("Undo remove must restore the instance")
+		test_finished.emit(false)
+		return
+	if not service.undo().ok or g.get_owner(Vector2i(3, 2)) != &"desk_1":
+		push_error("Undo move must restore original footprint")
+		test_finished.emit(false)
+		return
 	print("T2 grid and placement passed")
 	test_finished.emit(true)
