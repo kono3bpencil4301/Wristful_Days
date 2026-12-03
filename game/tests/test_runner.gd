@@ -10,7 +10,15 @@ const TEST_SCRIPTS: Array[Script] = [
 	preload("res://tests/t1_year_test.gd"),
 	preload("res://tests/t2_projection_test.gd"),
 	preload("res://tests/t2_grid_placement_test.gd"),
-	preload("res://tests/t2_pathfinding_test.gd")
+	preload("res://tests/t2_pathfinding_test.gd"),
+	preload("res://tests/t2_movement_test.gd"),
+	preload("res://tests/t2_interaction_test.gd"),
+	preload("res://tests/t2_integration_test.gd"),
+	preload("res://tests/t2_cleanup_boundary_test.gd"),
+	preload("res://tests/t2_apartment_debug_test.gd"),
+	preload("res://tests/t2_autonomy_7day_test.gd"),
+	preload("res://tests/t2_actor_view_test.gd"),
+	preload("res://tests/t2_interaction_lab_test.gd")
 ]
 
 var _next_test_index: int = 0
