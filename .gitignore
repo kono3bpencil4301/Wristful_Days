@@ -1,0 +1,19 @@
+# Godot generated cache and local editor state
+**/.godot/
+**/.import/
+.mono/
+# Build and export output
+build/
+dist/
+exports/
+*.pck
+*.log
+*.tmp
+*.bak
+*.swp
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example
+*.secret

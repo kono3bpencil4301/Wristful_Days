@@ -1,0 +1,63 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/bootstrap/bootstrap.gd" id="1"]
+
+[node name="Bootstrap" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.09, 0.12, 0.17, 1)
+mouse_filter = 2
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Content" type="VBoxContainer" parent="Center"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="Title" type="Label" parent="Center/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 56
+text = "腱鞘炎情侣日记"
+horizontal_alignment = 1
+
+[node name="Stage" type="Label" parent="Center/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "T0 工程基础 · 2018 · 磁核市"
+horizontal_alignment = 1
+
+[node name="Characters" type="Label" parent="Center/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "主播  /  streamer     ·     画师  /  artist"
+horizontal_alignment = 1
+
+[node name="Notice" type="Label" parent="Center/Content"]
+layout_mode = 2
+text = "启动验证场景 · 经营玩法尚未实现"
+horizontal_alignment = 1
+
+[node name="Quit" type="Button" parent="Center/Content"]
+layout_mode = 2
+text = "退出"
+
+[connection signal="pressed" from="Center/Content/Quit" to="." method="_on_quit_pressed"]
