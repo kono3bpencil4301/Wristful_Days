@@ -28,7 +28,7 @@ const ACTION_LABELS: Dictionary[StringName, String] = {
 }
 const WEEKDAY_LABELS: Array[String] = ["一", "二", "三", "四", "五", "六", "日"]
 
-var _controller: SimulationControllerScript
+@onready var _controller: SimulationControllerScript = %Controller
 var _engine: SimulationEngineScript
 var _clock_label: Label
 var _sleep_label: Label
@@ -54,256 +54,59 @@ var _schedule_sequence: int = 1
 
 func _ready() -> void:
 	_engine = SimulationEngineScript.new()
-	_controller = SimulationControllerScript.new()
 	_controller.set_engine(_engine)
-	add_child(_controller)
-	_build_interface()
+	_bind_interface()
 	_engine.tick_committed.connect(_on_tick_committed)
 	_controller.controller_state_changed.connect(_refresh_view)
 	_refresh_view()
 
 
-func _build_interface() -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var scroll: ScrollContainer = ScrollContainer.new()
-	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(scroll)
-
-	var margin: MarginContainer = MarginContainer.new()
-	margin.add_theme_constant_override("margin_left", 24)
-	margin.add_theme_constant_override("margin_top", 20)
-	margin.add_theme_constant_override("margin_right", 24)
-	margin.add_theme_constant_override("margin_bottom", 20)
-	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(margin)
-
-	var content: VBoxContainer = VBoxContainer.new()
-	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	content.add_theme_constant_override("separation", 12)
-	margin.add_child(content)
-	content.add_child(_make_header())
-	content.add_child(_make_clock_controls())
-	content.add_child(_make_character_panels())
-	content.add_child(_make_schedule_editor())
-	content.add_child(_make_monitor_panel())
-
-
-func _make_header() -> Control:
-	var header: VBoxContainer = VBoxContainer.new()
-	var title: Label = Label.new()
-	title.text = "T1 时间与角色模拟原型 / Simulation Debug"
-	title.add_theme_font_size_override("font_size", 28)
-	header.add_child(title)
-	var notice: Label = Label.new()
-	notice.text = "原型数值仅用于验证。暂停时命令仍需单步或恢复后才会生效。"
-	header.add_child(notice)
-	return header
-
-
-func _make_clock_controls() -> Control:
-	var panel: PanelContainer = PanelContainer.new()
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	panel.add_child(row)
-	_clock_label = Label.new()
-	_clock_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(_clock_label)
-
-	_pause_button = Button.new()
+func _bind_interface() -> void:
+	_clock_label = %ClockLabel
+	_sleep_label = %SleepLabel
+	_schedule_list = %ScheduleList
+	_resource_label = %ResourceLabel
+	_event_log = %EventLog
+	_autonomy_toggle = %AutonomyToggle
+	_auto_sleep_toggle = %AutoSleepToggle
+	_speed_picker = %SpeedPicker
+	_pause_button = %PauseButton
+	_schedule_actor_picker = %ScheduleActorPicker
+	_schedule_action_picker = %ScheduleActionPicker
+	_schedule_policy_picker = %SchedulePolicyPicker
+	_schedule_hour = %ScheduleHour
+	_schedule_minute = %ScheduleMinute
+	_weekday_toggles = [%Day0, %Day1, %Day2, %Day3, %Day4, %Day5, %Day6]
 	_pause_button.pressed.connect(_on_pause_pressed)
-	row.add_child(_pause_button)
-	var step_button: Button = Button.new()
-	step_button.text = "单步 +5 分钟"
-	step_button.pressed.connect(_on_step_pressed)
-	row.add_child(step_button)
-
-	_speed_picker = OptionButton.new()
+	%StepButton.pressed.connect(_on_step_pressed)
+	_speed_picker.item_selected.connect(_on_speed_selected)
+	_auto_sleep_toggle.toggled.connect(_on_auto_sleep_toggled)
+	_autonomy_toggle.toggled.connect(_on_autonomy_toggled)
+	%AddSchedule.pressed.connect(_on_add_schedule_pressed)
+	%RemoveSchedule.pressed.connect(_on_remove_schedule_pressed)
 	for multiplier: int in [1, 2, 4, 8]:
 		_speed_picker.add_item("%dx" % multiplier, multiplier)
-	_speed_picker.item_selected.connect(_on_speed_selected)
-	row.add_child(_speed_picker)
-
-	_auto_sleep_toggle = CheckBox.new()
-	_auto_sleep_toggle.text = "双方睡眠自动快进"
-	_auto_sleep_toggle.button_pressed = true
-	_auto_sleep_toggle.toggled.connect(_on_auto_sleep_toggled)
-	row.add_child(_auto_sleep_toggle)
-	_sleep_label = Label.new()
-	row.add_child(_sleep_label)
-
-	_autonomy_toggle = CheckBox.new()
-	_autonomy_toggle.text = "自主行为 AI"
-	_autonomy_toggle.button_pressed = true
-	_autonomy_toggle.toggled.connect(_on_autonomy_toggled)
-	row.add_child(_autonomy_toggle)
-	return panel
-
-
-func _make_character_panels() -> Control:
-	var columns: HBoxContainer = HBoxContainer.new()
-	columns.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	columns.add_child(_make_character_panel(&"streamer", "主播 / streamer", [
-		&"sleep", &"rest", &"eat", &"train", &"stream", &"use_shared_pc", &"together"
-	]))
-	columns.add_child(_make_character_panel(&"artist", "画师 / artist", [
-		&"sleep", &"rest", &"eat", &"draw", &"practice", &"use_shared_pc", &"together"
-	]))
-	return columns
-
-
-func _make_character_panel(
-	actor_id: StringName,
-	title_text: String,
-	action_ids: Array[StringName]
-) -> Control:
-	var panel: PanelContainer = PanelContainer.new()
-	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var column: VBoxContainer = VBoxContainer.new()
-	column.add_theme_constant_override("separation", 6)
-	panel.add_child(column)
-	var title: Label = Label.new()
-	title.text = title_text
-	title.add_theme_font_size_override("font_size", 20)
-	column.add_child(title)
-
-	_stat_bars[actor_id] = {}
-	for stat_id: StringName in [&"energy", &"hunger", &"mood", &"wrist_fatigue"]:
-		var line: HBoxContainer = HBoxContainer.new()
-		var stat_label: Label = Label.new()
-		stat_label.custom_minimum_size.x = 108
-		stat_label.text = _stat_label(stat_id)
-		line.add_child(stat_label)
-		var bar: ProgressBar = ProgressBar.new()
-		bar.min_value = 0.0
-		bar.max_value = 100.0
-		bar.show_percentage = false
-		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		line.add_child(bar)
-		var value_label: Label = Label.new()
-		value_label.custom_minimum_size.x = 48
-		line.add_child(value_label)
-		column.add_child(line)
-		_stat_bars[actor_id][stat_id] = {"bar": bar, "label": value_label}
-
-	var action_label: Label = Label.new()
-	action_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(action_label)
-	_action_labels[actor_id] = action_label
-	var persona_label: Label = Label.new()
-	persona_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(persona_label)
-	_persona_labels[actor_id] = persona_label
-	var buttons: HFlowContainer = HFlowContainer.new()
-	for action_id: StringName in action_ids:
-		var button: Button = Button.new()
-		button.text = ACTION_LABELS[action_id]
-		button.pressed.connect(_on_action_pressed.bind(actor_id, action_id))
-		buttons.add_child(button)
-	var cancel_button: Button = Button.new()
-	cancel_button.text = "取消行动"
-	cancel_button.pressed.connect(_on_cancel_pressed.bind(actor_id))
-	buttons.add_child(cancel_button)
-	column.add_child(buttons)
-	return panel
-
-
-func _make_schedule_editor() -> Control:
-	var panel: PanelContainer = PanelContainer.new()
-	var column: VBoxContainer = VBoxContainer.new()
-	column.add_theme_constant_override("separation", 6)
-	panel.add_child(column)
-	var title: Label = Label.new()
-	title.text = "每日/每周日程"
-	title.add_theme_font_size_override("font_size", 18)
-	column.add_child(title)
-
-	var fields: HFlowContainer = HFlowContainer.new()
-	_schedule_actor_picker = OptionButton.new()
-	_schedule_actor_picker.add_item("主播 / streamer", 0)
-	_schedule_actor_picker.add_item("画师 / artist", 1)
-	_schedule_actor_picker.add_item("双方 / both", 2)
-	fields.add_child(_schedule_actor_picker)
-
-	_schedule_action_picker = OptionButton.new()
 	for action_id: StringName in ACTIONS:
 		_schedule_action_picker.add_item(ACTION_LABELS[action_id])
-		_schedule_action_picker.set_item_metadata(
-			_schedule_action_picker.item_count - 1,
-			action_id
-		)
-	fields.add_child(_schedule_action_picker)
-
-	_schedule_hour = SpinBox.new()
-	_schedule_hour.min_value = 0
-	_schedule_hour.max_value = 23
-	_schedule_hour.prefix = "时 "
-	fields.add_child(_schedule_hour)
-	_schedule_minute = SpinBox.new()
-	_schedule_minute.min_value = 0
-	_schedule_minute.max_value = 55
-	_schedule_minute.step = 5
-	_schedule_minute.prefix = "分 "
-	fields.add_child(_schedule_minute)
-
-	_schedule_policy_picker = OptionButton.new()
+		_schedule_action_picker.set_item_metadata(_schedule_action_picker.item_count - 1, action_id)
 	_schedule_policy_picker.add_item("冲突跳过 / SKIP")
 	_schedule_policy_picker.set_item_metadata(0, ScheduleEntryScript.MissPolicy.SKIP)
 	_schedule_policy_picker.add_item("等待最多60分 / WAIT")
 	_schedule_policy_picker.set_item_metadata(1, ScheduleEntryScript.MissPolicy.WAIT)
-	fields.add_child(_schedule_policy_picker)
-	var add_button: Button = Button.new()
-	add_button.text = "添加日程"
-	add_button.pressed.connect(_on_add_schedule_pressed)
-	fields.add_child(add_button)
-	var remove_button: Button = Button.new()
-	remove_button.text = "删除所选日程"
-	remove_button.pressed.connect(_on_remove_schedule_pressed)
-	fields.add_child(remove_button)
-	column.add_child(fields)
-
-	var weekdays: HFlowContainer = HFlowContainer.new()
-	for weekday: int in range(7):
-		var toggle: CheckBox = CheckBox.new()
-		toggle.text = "周%s" % WEEKDAY_LABELS[weekday]
-		toggle.button_pressed = weekday < 5
-		_weekday_toggles.append(toggle)
-		weekdays.add_child(toggle)
-	column.add_child(weekdays)
-	_schedule_list = ItemList.new()
-	_schedule_list.custom_minimum_size.y = 54
-	column.add_child(_schedule_list)
-	return panel
-
-
-func _make_monitor_panel() -> Control:
-	var columns: HBoxContainer = HBoxContainer.new()
-	var resource_panel: PanelContainer = PanelContainer.new()
-	resource_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var resource_column: VBoxContainer = VBoxContainer.new()
-	resource_panel.add_child(resource_column)
-	var resource_title: Label = Label.new()
-	resource_title.text = "行动与资源"
-	resource_title.add_theme_font_size_override("font_size", 18)
-	resource_column.add_child(resource_title)
-	_resource_label = Label.new()
-	_resource_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	resource_column.add_child(_resource_label)
-	columns.add_child(resource_panel)
-
-	var log_panel: PanelContainer = PanelContainer.new()
-	log_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	var log_column: VBoxContainer = VBoxContainer.new()
-	log_panel.add_child(log_column)
-	var log_title: Label = Label.new()
-	log_title.text = "最近事件"
-	log_title.add_theme_font_size_override("font_size", 18)
-	log_column.add_child(log_title)
-	_event_log = RichTextLabel.new()
-	_event_log.fit_content = true
-	_event_log.custom_minimum_size.y = 144
-	log_column.add_child(_event_log)
-	columns.add_child(log_panel)
-	return columns
+	for actor_id: StringName in [&"streamer", &"artist"]:
+		var panel: Node = %Streamer if actor_id == &"streamer" else %Artist
+		_stat_bars[actor_id] = {}
+		for stat_id: StringName in [&"energy", &"hunger", &"mood", &"wrist_fatigue"]:
+			var line: Node = panel.get_node("Stats/" + String(stat_id))
+			_stat_bars[actor_id][stat_id] = {"bar": line.get_node("Bar"), "label": line.get_node("Value")}
+		_action_labels[actor_id] = panel.get_node("ActionLabel")
+		_persona_labels[actor_id] = panel.get_node("PersonaLabel")
+		for button: Button in panel.get_node("Actions").get_children():
+			var action_id: StringName = StringName(button.name)
+			if action_id == &"cancel":
+				button.pressed.connect(_on_cancel_pressed.bind(actor_id))
+			else:
+				button.pressed.connect(_on_action_pressed.bind(actor_id, action_id))
 
 
 func _refresh_view() -> void:

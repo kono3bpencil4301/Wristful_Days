@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://ui/simulation_debug.gd" id="1"]
+[ext_resource type="Script" path="res://core/simulation/simulation_controller.gd" id="2"]
 
 [node name="SimulationDebug" type="Control"]
 layout_mode = 3
@@ -10,3 +11,459 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
+
+[node name="Controller" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("2")
+
+[node name="Scroll" type="ScrollContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="Scroll"]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 20
+size_flags_horizontal = 3
+
+[node name="Content" type="VBoxContainer" parent="Scroll/Margin"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Scroll/Margin/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "T1 时间与角色模拟原型 / Simulation Debug"
+
+[node name="Notice" type="Label" parent="Scroll/Margin/Content"]
+layout_mode = 2
+text = "原型数值仅用于验证。暂停时命令仍需单步或恢复后才会生效。"
+
+[node name="Clock" type="HBoxContainer" parent="Scroll/Margin/Content"]
+layout_mode = 2
+
+[node name="ClockLabel" type="Label" parent="Scroll/Margin/Content/Clock"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PauseButton" type="Button" parent="Scroll/Margin/Content/Clock"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "暂停"
+
+[node name="StepButton" type="Button" parent="Scroll/Margin/Content/Clock"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "单步 +5 分钟"
+
+[node name="SpeedPicker" type="OptionButton" parent="Scroll/Margin/Content/Clock"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="AutoSleepToggle" type="CheckBox" parent="Scroll/Margin/Content/Clock"]
+unique_name_in_owner = true
+layout_mode = 2
+button_pressed = true
+text = "双方睡眠自动快进"
+
+[node name="SleepLabel" type="Label" parent="Scroll/Margin/Content/Clock"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="AutonomyToggle" type="CheckBox" parent="Scroll/Margin/Content/Clock"]
+unique_name_in_owner = true
+layout_mode = 2
+button_pressed = true
+text = "自主行为 AI"
+
+[node name="Characters" type="HBoxContainer" parent="Scroll/Margin/Content"]
+layout_mode = 2
+
+[node name="Streamer" type="VBoxContainer" parent="Scroll/Margin/Content/Characters"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Title" type="Label" parent="Scroll/Margin/Content/Characters/Streamer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "主播 / streamer"
+
+[node name="Stats" type="VBoxContainer" parent="Scroll/Margin/Content/Characters/Streamer"]
+layout_mode = 2
+
+[node name="energy" type="HBoxContainer" parent="Scroll/Margin/Content/Characters/Streamer/Stats"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Scroll/Margin/Content/Characters/Streamer/Stats/energy"]
+layout_mode = 2
+custom_minimum_size = Vector2(108, 0)
+text = "精力 / Energy"
+
+[node name="Bar" type="ProgressBar" parent="Scroll/Margin/Content/Characters/Streamer/Stats/energy"]
+layout_mode = 2
+size_flags_horizontal = 3
+show_percentage = false
+
+[node name="Value" type="Label" parent="Scroll/Margin/Content/Characters/Streamer/Stats/energy"]
+layout_mode = 2
+custom_minimum_size = Vector2(48, 0)
+
+[node name="hunger" type="HBoxContainer" parent="Scroll/Margin/Content/Characters/Streamer/Stats"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Scroll/Margin/Content/Characters/Streamer/Stats/hunger"]
+layout_mode = 2
+custom_minimum_size = Vector2(108, 0)
+text = "饥饿 / Hunger"
+
+[node name="Bar" type="ProgressBar" parent="Scroll/Margin/Content/Characters/Streamer/Stats/hunger"]
+layout_mode = 2
+size_flags_horizontal = 3
+show_percentage = false
+
+[node name="Value" type="Label" parent="Scroll/Margin/Content/Characters/Streamer/Stats/hunger"]
+layout_mode = 2
+custom_minimum_size = Vector2(48, 0)
+
+[node name="mood" type="HBoxContainer" parent="Scroll/Margin/Content/Characters/Streamer/Stats"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Scroll/Margin/Content/Characters/Streamer/Stats/mood"]
+layout_mode = 2
+custom_minimum_size = Vector2(108, 0)
+text = "心情 / Mood"
+
+[node name="Bar" type="ProgressBar" parent="Scroll/Margin/Content/Characters/Streamer/Stats/mood"]
+layout_mode = 2
+size_flags_horizontal = 3
+show_percentage = false
+
+[node name="Value" type="Label" parent="Scroll/Margin/Content/Characters/Streamer/Stats/mood"]
+layout_mode = 2
+custom_minimum_size = Vector2(48, 0)
+
+[node name="wrist_fatigue" type="HBoxContainer" parent="Scroll/Margin/Content/Characters/Streamer/Stats"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Scroll/Margin/Content/Characters/Streamer/Stats/wrist_fatigue"]
+layout_mode = 2
+custom_minimum_size = Vector2(108, 0)
+text = "手腕疲劳 / Wrist"
+
+[node name="Bar" type="ProgressBar" parent="Scroll/Margin/Content/Characters/Streamer/Stats/wrist_fatigue"]
+layout_mode = 2
+size_flags_horizontal = 3
+show_percentage = false
+
+[node name="Value" type="Label" parent="Scroll/Margin/Content/Characters/Streamer/Stats/wrist_fatigue"]
+layout_mode = 2
+custom_minimum_size = Vector2(48, 0)
+
+[node name="ActionLabel" type="Label" parent="Scroll/Margin/Content/Characters/Streamer"]
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="PersonaLabel" type="Label" parent="Scroll/Margin/Content/Characters/Streamer"]
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Actions" type="HFlowContainer" parent="Scroll/Margin/Content/Characters/Streamer"]
+layout_mode = 2
+
+[node name="sleep" type="Button" parent="Scroll/Margin/Content/Characters/Streamer/Actions"]
+layout_mode = 2
+text = "睡觉 / Sleep"
+
+[node name="rest" type="Button" parent="Scroll/Margin/Content/Characters/Streamer/Actions"]
+layout_mode = 2
+text = "休息 / Rest"
+
+[node name="eat" type="Button" parent="Scroll/Margin/Content/Characters/Streamer/Actions"]
+layout_mode = 2
+text = "吃饭 / Eat"
+
+[node name="train" type="Button" parent="Scroll/Margin/Content/Characters/Streamer/Actions"]
+layout_mode = 2
+text = "训练 / Train"
+
+[node name="stream" type="Button" parent="Scroll/Margin/Content/Characters/Streamer/Actions"]
+layout_mode = 2
+text = "直播 / Stream"
+
+[node name="use_shared_pc" type="Button" parent="Scroll/Margin/Content/Characters/Streamer/Actions"]
+layout_mode = 2
+text = "使用共享电脑 / Shared PC"
+
+[node name="together" type="Button" parent="Scroll/Margin/Content/Characters/Streamer/Actions"]
+layout_mode = 2
+text = "共同休闲 / Together"
+
+[node name="cancel" type="Button" parent="Scroll/Margin/Content/Characters/Streamer/Actions"]
+layout_mode = 2
+text = "取消行动"
+
+[node name="Artist" type="VBoxContainer" parent="Scroll/Margin/Content/Characters"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Title" type="Label" parent="Scroll/Margin/Content/Characters/Artist"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "画师 / artist"
+
+[node name="Stats" type="VBoxContainer" parent="Scroll/Margin/Content/Characters/Artist"]
+layout_mode = 2
+
+[node name="energy" type="HBoxContainer" parent="Scroll/Margin/Content/Characters/Artist/Stats"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Scroll/Margin/Content/Characters/Artist/Stats/energy"]
+layout_mode = 2
+custom_minimum_size = Vector2(108, 0)
+text = "精力 / Energy"
+
+[node name="Bar" type="ProgressBar" parent="Scroll/Margin/Content/Characters/Artist/Stats/energy"]
+layout_mode = 2
+size_flags_horizontal = 3
+show_percentage = false
+
+[node name="Value" type="Label" parent="Scroll/Margin/Content/Characters/Artist/Stats/energy"]
+layout_mode = 2
+custom_minimum_size = Vector2(48, 0)
+
+[node name="hunger" type="HBoxContainer" parent="Scroll/Margin/Content/Characters/Artist/Stats"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Scroll/Margin/Content/Characters/Artist/Stats/hunger"]
+layout_mode = 2
+custom_minimum_size = Vector2(108, 0)
+text = "饥饿 / Hunger"
+
+[node name="Bar" type="ProgressBar" parent="Scroll/Margin/Content/Characters/Artist/Stats/hunger"]
+layout_mode = 2
+size_flags_horizontal = 3
+show_percentage = false
+
+[node name="Value" type="Label" parent="Scroll/Margin/Content/Characters/Artist/Stats/hunger"]
+layout_mode = 2
+custom_minimum_size = Vector2(48, 0)
+
+[node name="mood" type="HBoxContainer" parent="Scroll/Margin/Content/Characters/Artist/Stats"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Scroll/Margin/Content/Characters/Artist/Stats/mood"]
+layout_mode = 2
+custom_minimum_size = Vector2(108, 0)
+text = "心情 / Mood"
+
+[node name="Bar" type="ProgressBar" parent="Scroll/Margin/Content/Characters/Artist/Stats/mood"]
+layout_mode = 2
+size_flags_horizontal = 3
+show_percentage = false
+
+[node name="Value" type="Label" parent="Scroll/Margin/Content/Characters/Artist/Stats/mood"]
+layout_mode = 2
+custom_minimum_size = Vector2(48, 0)
+
+[node name="wrist_fatigue" type="HBoxContainer" parent="Scroll/Margin/Content/Characters/Artist/Stats"]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Scroll/Margin/Content/Characters/Artist/Stats/wrist_fatigue"]
+layout_mode = 2
+custom_minimum_size = Vector2(108, 0)
+text = "手腕疲劳 / Wrist"
+
+[node name="Bar" type="ProgressBar" parent="Scroll/Margin/Content/Characters/Artist/Stats/wrist_fatigue"]
+layout_mode = 2
+size_flags_horizontal = 3
+show_percentage = false
+
+[node name="Value" type="Label" parent="Scroll/Margin/Content/Characters/Artist/Stats/wrist_fatigue"]
+layout_mode = 2
+custom_minimum_size = Vector2(48, 0)
+
+[node name="ActionLabel" type="Label" parent="Scroll/Margin/Content/Characters/Artist"]
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="PersonaLabel" type="Label" parent="Scroll/Margin/Content/Characters/Artist"]
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Actions" type="HFlowContainer" parent="Scroll/Margin/Content/Characters/Artist"]
+layout_mode = 2
+
+[node name="sleep" type="Button" parent="Scroll/Margin/Content/Characters/Artist/Actions"]
+layout_mode = 2
+text = "睡觉 / Sleep"
+
+[node name="rest" type="Button" parent="Scroll/Margin/Content/Characters/Artist/Actions"]
+layout_mode = 2
+text = "休息 / Rest"
+
+[node name="eat" type="Button" parent="Scroll/Margin/Content/Characters/Artist/Actions"]
+layout_mode = 2
+text = "吃饭 / Eat"
+
+[node name="draw" type="Button" parent="Scroll/Margin/Content/Characters/Artist/Actions"]
+layout_mode = 2
+text = "绘画 / Draw"
+
+[node name="practice" type="Button" parent="Scroll/Margin/Content/Characters/Artist/Actions"]
+layout_mode = 2
+text = "练习 / Practice"
+
+[node name="use_shared_pc" type="Button" parent="Scroll/Margin/Content/Characters/Artist/Actions"]
+layout_mode = 2
+text = "使用共享电脑 / Shared PC"
+
+[node name="together" type="Button" parent="Scroll/Margin/Content/Characters/Artist/Actions"]
+layout_mode = 2
+text = "共同休闲 / Together"
+
+[node name="cancel" type="Button" parent="Scroll/Margin/Content/Characters/Artist/Actions"]
+layout_mode = 2
+text = "取消行动"
+
+[node name="Schedule" type="VBoxContainer" parent="Scroll/Margin/Content"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Scroll/Margin/Content/Schedule"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "每日/每周日程"
+
+[node name="Fields" type="HFlowContainer" parent="Scroll/Margin/Content/Schedule"]
+layout_mode = 2
+
+[node name="ScheduleActorPicker" type="OptionButton" parent="Scroll/Margin/Content/Schedule/Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+item_count = 3
+popup/item_0/text = "主播 / streamer"
+popup/item_0/id = 0
+popup/item_1/text = "画师 / artist"
+popup/item_1/id = 1
+popup/item_2/text = "双方 / both"
+popup/item_2/id = 2
+
+[node name="ScheduleActionPicker" type="OptionButton" parent="Scroll/Margin/Content/Schedule/Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ScheduleHour" type="SpinBox" parent="Scroll/Margin/Content/Schedule/Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+max_value = 23.0
+prefix = "时 "
+
+[node name="ScheduleMinute" type="SpinBox" parent="Scroll/Margin/Content/Schedule/Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+max_value = 55.0
+step = 5.0
+prefix = "分 "
+
+[node name="SchedulePolicyPicker" type="OptionButton" parent="Scroll/Margin/Content/Schedule/Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="AddSchedule" type="Button" parent="Scroll/Margin/Content/Schedule/Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "添加日程"
+
+[node name="RemoveSchedule" type="Button" parent="Scroll/Margin/Content/Schedule/Fields"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "删除所选日程"
+
+[node name="Weekdays" type="HFlowContainer" parent="Scroll/Margin/Content/Schedule"]
+layout_mode = 2
+
+[node name="Day0" type="CheckBox" parent="Scroll/Margin/Content/Schedule/Weekdays"]
+unique_name_in_owner = true
+layout_mode = 2
+button_pressed = true
+text = "周一"
+
+[node name="Day1" type="CheckBox" parent="Scroll/Margin/Content/Schedule/Weekdays"]
+unique_name_in_owner = true
+layout_mode = 2
+button_pressed = true
+text = "周二"
+
+[node name="Day2" type="CheckBox" parent="Scroll/Margin/Content/Schedule/Weekdays"]
+unique_name_in_owner = true
+layout_mode = 2
+button_pressed = true
+text = "周三"
+
+[node name="Day3" type="CheckBox" parent="Scroll/Margin/Content/Schedule/Weekdays"]
+unique_name_in_owner = true
+layout_mode = 2
+button_pressed = true
+text = "周四"
+
+[node name="Day4" type="CheckBox" parent="Scroll/Margin/Content/Schedule/Weekdays"]
+unique_name_in_owner = true
+layout_mode = 2
+button_pressed = true
+text = "周五"
+
+[node name="Day5" type="CheckBox" parent="Scroll/Margin/Content/Schedule/Weekdays"]
+unique_name_in_owner = true
+layout_mode = 2
+button_pressed = false
+text = "周六"
+
+[node name="Day6" type="CheckBox" parent="Scroll/Margin/Content/Schedule/Weekdays"]
+unique_name_in_owner = true
+layout_mode = 2
+button_pressed = false
+text = "周日"
+
+[node name="ScheduleList" type="ItemList" parent="Scroll/Margin/Content/Schedule"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 54)
+
+[node name="Monitor" type="HBoxContainer" parent="Scroll/Margin/Content"]
+layout_mode = 2
+
+[node name="Resources" type="VBoxContainer" parent="Scroll/Margin/Content/Monitor"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Title" type="Label" parent="Scroll/Margin/Content/Monitor/Resources"]
+layout_mode = 2
+text = "行动与资源"
+
+[node name="ResourceLabel" type="Label" parent="Scroll/Margin/Content/Monitor/Resources"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="Log" type="VBoxContainer" parent="Scroll/Margin/Content/Monitor"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Title" type="Label" parent="Scroll/Margin/Content/Monitor/Log"]
+layout_mode = 2
+text = "最近事件"
+
+[node name="EventLog" type="RichTextLabel" parent="Scroll/Margin/Content/Monitor/Log"]
+unique_name_in_owner = true
+layout_mode = 2
+fit_content = true
+custom_minimum_size = Vector2(0, 144)
