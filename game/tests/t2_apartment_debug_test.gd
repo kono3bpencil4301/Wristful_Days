@@ -70,6 +70,22 @@ func _ready() -> void:
 	_check(view.position.is_equal_approx(scene.map_view.position + scene.map_view.projection.cell_center(item.anchor_cell)), "视觉锚点跟随逻辑位置")
 	var expected_angle: float = scene.map_view.projection.grid_to_local(Vector2.DOWN).angle()
 	_check(is_equal_approx(view.facing.rotation, expected_angle), "朝向标记随逻辑旋转")
+	scene.rotation_deg = 0
+	var type_buttons: Dictionary = {
+		"Block": &"lab_block", "Bed": &"lab_bed", "Stream": &"stream_station", "Draw": &"draw_station",
+		"Sofa": &"sofa", "Dining": &"dining", "Rest": &"rest_chair", "Shared": &"shared_pc"
+	}
+	for button_name: String in type_buttons:
+		scene.get_node("CanvasLayer/Panel/Contents/FurnitureTypes/" + button_name).pressed.emit()
+		_check(scene.selected_type == type_buttons[button_name], "家具类型按钮选择 " + button_name)
+		scene.map_view.cell_hovered.emit(Vector2i(10, 7))
+		var expected = scene.apartment.definitions[scene.selected_type].footprint.size()
+		_check(scene.map_view.preview_cells.size() == expected and scene.map_view.preview_ok, "家具类型预览 " + button_name)
+	scene.get_node("CanvasLayer/Panel/Contents/FurnitureTypes/Rest").pressed.emit()
+	scene._handle_apartment_cell(Vector2i(10, 7))
+	scene.get_node("CanvasLayer/Panel/Contents/Controls/Step").pressed.emit()
+	var new_id: StringName = scene.apartment.grid.get_owner(Vector2i(10, 7))
+	_check(new_id != &"" and scene.apartment.furniture[new_id].type_id == &"rest_chair", "已选家具类型随命令放置")
 	scene.queue_free()
 	if failures == 0: print("T2 apartment debug UI tests passed")
 	test_finished.emit(failures == 0)

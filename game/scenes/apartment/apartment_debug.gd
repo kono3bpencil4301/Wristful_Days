@@ -28,6 +28,7 @@ var depth_artist: bool = false
 @onready var controller = $SimulationController
 var engine
 var edit_mode: String = "select"
+var selected_type: StringName = &"lab_block"
 var spatial_port
 var furniture_views: Dictionary = {}
 var previous_actor_cells: Dictionary = {}
@@ -214,9 +215,15 @@ func _on_draw_pressed() -> void:
 func _on_together_pressed() -> void:
 	_queue_action([&"streamer", &"artist"], &"together")
 
+func _on_furniture_type_pressed(type_id: String) -> void:
+	selected_type = StringName(type_id)
+	edit_mode = "place"
+	info_label.text = "已选家具类型：%s；点击目标格。" % selected_type
+	if map_view.has_hover: _update_preview(map_view.hovered)
+
 func _on_place_pressed() -> void:
 	edit_mode = "place"
-	info_label.text = "选择目标格，提交双格块；当前朝向 %d°。" % rotation_deg
+	info_label.text = "选择目标格，放置 %s；当前朝向 %d°。" % [selected_type, rotation_deg]
 	if map_view.has_hover: _update_preview(map_view.hovered)
 
 func _on_select_pressed() -> void:
@@ -246,8 +253,8 @@ func _update_preview(cell: Vector2i, show_message: bool = true) -> void:
 	var result: Dictionary = {}
 	var candidate = null
 	if edit_mode == "place":
-		result = placement.preview_place(&"lab_block", cell, rotation_deg)
-		candidate = Instance.new(&"__preview__", &"lab_block", cell, rotation_deg)
+		result = placement.preview_place(selected_type, cell, rotation_deg)
+		candidate = Instance.new(&"__preview__", selected_type, cell, rotation_deg)
 	elif edit_mode == "move" and selected_id != &"" and apartment.furniture.has(selected_id):
 		result = placement.preview_move(selected_id, cell, rotation_deg)
 		var original = apartment.furniture[selected_id]
@@ -269,8 +276,8 @@ func _handle_apartment_cell(cell: Vector2i) -> void:
 	var command: Dictionary = {}
 	var preview: Dictionary = {}
 	if edit_mode == "place":
-		preview = placement.preview_place(&"lab_block", cell, rotation_deg)
-		command = {"operation": &"place", "instance_id": StringName("user_%d" % next_id), "type_id": &"lab_block", "anchor": cell, "rotation": rotation_deg}
+		preview = placement.preview_place(selected_type, cell, rotation_deg)
+		command = {"operation": &"place", "instance_id": StringName("user_%d" % next_id), "type_id": selected_type, "anchor": cell, "rotation": rotation_deg}
 		next_id += 1
 	elif edit_mode == "move" and selected_id != &"":
 		preview = placement.preview_move(selected_id, cell, rotation_deg)

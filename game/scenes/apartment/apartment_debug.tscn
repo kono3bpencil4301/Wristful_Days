@@ -93,12 +93,47 @@ text = "绘画"
 layout_mode = 2
 text = "共同休闲"
 
+[node name="FurnitureTypes" type="HBoxContainer" parent="CanvasLayer/Panel/Contents"]
+layout_mode = 2
+
+[node name="Block" type="Button" parent="CanvasLayer/Panel/Contents/FurnitureTypes"]
+layout_mode = 2
+text = "双格块"
+
+[node name="Bed" type="Button" parent="CanvasLayer/Panel/Contents/FurnitureTypes"]
+layout_mode = 2
+text = "床"
+
+[node name="Stream" type="Button" parent="CanvasLayer/Panel/Contents/FurnitureTypes"]
+layout_mode = 2
+text = "直播台"
+
+[node name="Draw" type="Button" parent="CanvasLayer/Panel/Contents/FurnitureTypes"]
+layout_mode = 2
+text = "绘画台"
+
+[node name="Sofa" type="Button" parent="CanvasLayer/Panel/Contents/FurnitureTypes"]
+layout_mode = 2
+text = "沙发"
+
+[node name="Dining" type="Button" parent="CanvasLayer/Panel/Contents/FurnitureTypes"]
+layout_mode = 2
+text = "餐位"
+
+[node name="Rest" type="Button" parent="CanvasLayer/Panel/Contents/FurnitureTypes"]
+layout_mode = 2
+text = "休息椅"
+
+[node name="Shared" type="Button" parent="CanvasLayer/Panel/Contents/FurnitureTypes"]
+layout_mode = 2
+text = "共享电脑"
+
 [node name="Placement" type="HBoxContainer" parent="CanvasLayer/Panel/Contents"]
 layout_mode = 2
 
 [node name="Place" type="Button" parent="CanvasLayer/Panel/Contents/Placement"]
 layout_mode = 2
-text = "放置双格块"
+text = "放置已选类型"
 
 [node name="Select" type="Button" parent="CanvasLayer/Panel/Contents/Placement"]
 layout_mode = 2
@@ -134,3 +169,11 @@ text = "退出"
 [connection signal="pressed" from="CanvasLayer/Panel/Contents/Placement/Move" to="." method="_on_move_pressed"]
 [connection signal="pressed" from="CanvasLayer/Panel/Contents/Placement/Rotate" to="." method="_on_rotate_pressed"]
 [connection signal="pressed" from="CanvasLayer/Panel/Contents/Placement/Remove" to="." method="_on_remove_pressed"]
+[connection signal="pressed" from="CanvasLayer/Panel/Contents/FurnitureTypes/Block" to="." method="_on_furniture_type_pressed" binds= ["lab_block"]]
+[connection signal="pressed" from="CanvasLayer/Panel/Contents/FurnitureTypes/Bed" to="." method="_on_furniture_type_pressed" binds= ["lab_bed"]]
+[connection signal="pressed" from="CanvasLayer/Panel/Contents/FurnitureTypes/Stream" to="." method="_on_furniture_type_pressed" binds= ["stream_station"]]
+[connection signal="pressed" from="CanvasLayer/Panel/Contents/FurnitureTypes/Draw" to="." method="_on_furniture_type_pressed" binds= ["draw_station"]]
+[connection signal="pressed" from="CanvasLayer/Panel/Contents/FurnitureTypes/Sofa" to="." method="_on_furniture_type_pressed" binds= ["sofa"]]
+[connection signal="pressed" from="CanvasLayer/Panel/Contents/FurnitureTypes/Dining" to="." method="_on_furniture_type_pressed" binds= ["dining"]]
+[connection signal="pressed" from="CanvasLayer/Panel/Contents/FurnitureTypes/Rest" to="." method="_on_furniture_type_pressed" binds= ["rest_chair"]]
+[connection signal="pressed" from="CanvasLayer/Panel/Contents/FurnitureTypes/Shared" to="." method="_on_furniture_type_pressed" binds= ["shared_pc"]]
