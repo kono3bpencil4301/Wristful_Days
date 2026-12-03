@@ -1,7 +1,10 @@
-extends SceneTree
+extends Node
 
 
-func _initialize() -> void:
+signal test_finished(passed: bool)
+
+
+func _ready() -> void:
 	var state: CharacterState = CharacterState.new()
 	state.actor_id = &"streamer"
 
@@ -49,9 +52,9 @@ func _initialize() -> void:
 		return
 
 	print("Character state test passed")
-	quit(0)
+	test_finished.emit(true)
 
 
 func _fail(message: String) -> void:
 	push_error(message)
-	quit(1)
+	test_finished.emit(false)

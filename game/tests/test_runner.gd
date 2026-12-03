@@ -1,0 +1,36 @@
+extends SceneTree
+
+const TEST_SCRIPTS: Array[Script] = [
+	preload("res://tests/smoke_test.gd"),
+	preload("res://tests/character_state_test.gd"),
+	preload("res://tests/persona_build_test.gd"),
+	preload("res://tests/t1_action_test.gd"),
+	preload("res://tests/t1_autonomy_test.gd"),
+	preload("res://tests/t1_controller_test.gd"),
+	preload("res://tests/t1_year_test.gd")
+]
+
+var _next_test_index: int = 0
+
+
+func _initialize() -> void:
+	_run_next_test()
+
+
+func _run_next_test() -> void:
+	if _next_test_index >= TEST_SCRIPTS.size():
+		print("All test modules passed")
+		quit(0)
+		return
+	var test_node: Node = TEST_SCRIPTS[_next_test_index].new()
+	test_node.test_finished.connect(_on_test_finished.bind(test_node))
+	_next_test_index += 1
+	root.add_child.call_deferred(test_node)
+
+
+func _on_test_finished(passed: bool, test_node: Node) -> void:
+	test_node.queue_free()
+	if not passed:
+		quit(1)
+		return
+	call_deferred("_run_next_test")

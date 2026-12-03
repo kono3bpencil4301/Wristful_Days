@@ -3,23 +3,33 @@ extends RefCounted
 
 const TICK_MINUTES: int = 5
 const MINUTES_PER_DAY: int = 1440
-const END_MINUTES: int = 525600
+const END_MINUTE: int = 525600
 const DAYS_IN_MONTH: Array[int] = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
 var _elapsed_minutes: int = 0
 
+
+func _init(initial_elapsed_minutes: int = 0) -> void:
+    assert(
+        initial_elapsed_minutes >= 0
+            and initial_elapsed_minutes <= END_MINUTE
+            and initial_elapsed_minutes % TICK_MINUTES == 0,
+        "Initial game time must be an in-range multiple of the simulation tick."
+    )
+    _elapsed_minutes = initial_elapsed_minutes
+
+
 func advance_tick() -> bool:
-    # TODO: 成功推进一个tick，返回true，到终点返回false
-    if get_finished():
+    if is_finished():
         return false
-    _elapsed_minutes += TICK_MINUTES
+    _elapsed_minutes = mini(_elapsed_minutes + TICK_MINUTES, END_MINUTE)
     return true
 
 func get_elapsed_minutes() -> int:
     return _elapsed_minutes
 
 func get_day_index() -> int:
-    return floori(float(_elapsed_minutes) / MINUTES_PER_DAY)
+    return _elapsed_minutes / MINUTES_PER_DAY
 
 static func is_leap_year(year: int) -> bool:
     return year % 400 == 0 or (year % 4 == 0 and year % 100 != 0)
@@ -31,7 +41,7 @@ func get_calendar() -> Dictionary:
 
     # 减掉完整的年
     while true:
-        var y_days := 366 if is_leap_year(year) else 365
+        var y_days: int = 366 if is_leap_year(year) else 365
         if total_days < y_days:
             break
         total_days -= y_days
@@ -49,9 +59,9 @@ func get_calendar() -> Dictionary:
 
     var day: int = total_days + 1
     var day_minutes: int = _elapsed_minutes % MINUTES_PER_DAY
-    var hour: int = floori(float(day_minutes) / 60.0)
+    var hour: int = day_minutes / 60
     var minute: int = day_minutes % 60
-    var weekday: int = (get_day_index() + 1) % 7
+    var weekday: int = get_day_index() % 7
 
     return {
         "year": year,
@@ -62,8 +72,9 @@ func get_calendar() -> Dictionary:
         "weekday": weekday
     }
 
+func is_finished() -> bool:
+    return _elapsed_minutes >= END_MINUTE
+
+
 func get_finished() -> bool:
-    # TODO: 判断是否已经到达终点
-    if _elapsed_minutes >= END_MINUTES:
-        return true
-    return false
+    return is_finished()

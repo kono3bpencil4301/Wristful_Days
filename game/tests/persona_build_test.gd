@@ -1,10 +1,13 @@
-extends SceneTree
+extends Node
 
 const PersonaBuildScript = preload("res://core/state/persona_build.gd")
 const PersonaConfigScript = preload("res://core/state/persona_config.gd")
 
 
-func _initialize() -> void:
+signal test_finished(passed: bool)
+
+
+func _ready() -> void:
 	print("Running persona build test")
 	var config: PersonaConfigScript = PersonaConfigScript.new()
 	var build: PersonaBuildScript = PersonaBuildScript.new(config)
@@ -119,7 +122,7 @@ func _initialize() -> void:
 		return
 
 	print("Persona build test passed")
-	quit(0)
+	test_finished.emit(true)
 
 
 func _check(condition: bool, message: String) -> bool:
@@ -131,4 +134,4 @@ func _check(condition: bool, message: String) -> bool:
 
 func _fail(message: String) -> void:
 	push_error(message)
-	quit(1)
+	test_finished.emit(false)

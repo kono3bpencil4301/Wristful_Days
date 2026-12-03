@@ -3,12 +3,12 @@
 > Wristful Days / Time & Character  
 > 版本：v0.1.2 · 2026-12-03  
 > 适用仓库：<https://github.com/kono3bpencil4301/Wristful_Days>  
-> 建议归档：`docs/development/T1_Time_and_Character_Guide.md`  
+> 归档位置：`docs/tech/T1_Time_and_Character_Guide.md`
 > 使用方式：主创手写代码；AI 用于原理讲解、接口讨论、审查与调试。本文不提供核心算法的完整答案。
 
 ## 0. 阅读指南与设计决策
 
-先读仓库的 `AGENTS.md`、`docs/GDD.md`、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`、`docs/ROADMAP.md` 和 `docs/design/` 中的三个现有模块摘要。本文基于这些文件与最新确认的开发要求编制，并非已经实现的功能说明。
+先读仓库的 `AGENTS.md`、`docs/GDD.md`、`docs/ARCHITECTURE.md`、`docs/DECISIONS.md`、`docs/ROADMAP.md` 和 `docs/design/` 中的三个现有模块摘要。本文描述 T1 目标；当前实际实现与未完成验收见本文末尾状态记录，不应把原型建议当作已确认设计。
 
 标记约定：**[确认]** 是主创明确指定的需求；**[建议]** 是可调整的原型实现；**[待定]** 不得冒充正式设定。若旧 GDD 与最新明确选择不一致，先在 `DECISIONS.md` 记录变更，再同步修改相关文档；不要重写无关章节。
 
@@ -112,7 +112,7 @@ Wristful_Days/
 │   ├── scenes/bootstrap/         # 保留现有启动场景
 │   ├── scenes/labs/              # 逐阶段新增实验场景
 │   ├── ui/management/            # T1.8 整合界面
-│   └── tests/                   # 保留 smoke_test.gd；新增 t1_runner.gd 和测试模块
+│   └── tests/                   # smoke_test.gd、test_runner.gd 和测试模块
 └── tools/test.ps1                # 扩展现有测试入口
 ```
 
@@ -169,7 +169,7 @@ func _initialize() -> void:
 测试命令（脚本创建后才可运行）：
 
 ```powershell
-& $env:GODOT_BIN --headless --path game --script res://tests/t1_runner.gd
+& $env:GODOT_BIN --headless --path game --script res://tests/test_runner.gd
 ```
 
 **设计模式：测试接缝（Test Seam）与依赖隔离。** 先建立可替换的输入和可观察的结果，后续测试无需加载整套场景。它不是 GoF 模式，而是一项可测试性技术。
@@ -728,7 +728,7 @@ func _on_action_requested(actor_id: StringName,
 
 ### 11.1 测试结构
 
-`game/tests/t1_runner.gd` 调用 clock、character、persona、action、scheduler、autonomy、engine 以及集成测试模块。保持 `smoke_test.gd` 原职责（启动场景可加载）；把新脚本接到 `tools/test.ps1`，任一测试失败应返回非零退出码。运行日志检查 Godot 脚本错误，不只看退出码。不要为“通过”而删除失败断言。
+`game/tests/test_runner.gd` 调用 smoke、character、persona、action、scheduler、autonomy、controller、engine 以及全年测试模块。`tools/test.ps1` 先导入并短时启动主场景，再运行该 runner；任一测试失败应返回非零退出码。运行日志检查 Godot 脚本错误，不只看退出码。不要为“通过”而删除失败断言。
 
 ```gdscript
 extends SceneTree
@@ -807,15 +807,7 @@ func _initialize() -> void:
 
 ## 14. 开始开发时的第一份提交
 
-先将本文归档到 `docs/development/T1_Time_and_Character_Guide.md`。手动在 `docs/DECISIONS.md` 写入最新确认的 5 分钟 Tick、2 秒/Tick、睡眠自动高速推进、日常人格+Traits、Utility AI+FSM、手写开发及分阶段可视化验收。同步 GDD §3、§5、§17、§21 与模块摘要中的旧时间步长；明确 32×、六维30点、属性和行动数值属于原型建议。不要把整个原 GDD 覆盖为本指南。
-
-```powershell
-git status
-git add docs
-git commit -m "docs: define T1 manual development guide"
-```
-
-接下来只完成 T1.0，再创建 `game/core/clock/game_clock.gd`。第一份功能提交应该能从 2018-01-01 00:00 逐步走到 2019-01-01 00:00，而不是一口气搭出全部模拟引擎。
+本文保留在现有 `docs/tech/` 位置。T1 实现期间已将5分钟 Tick、2秒/Tick、睡眠快进方向、Utility AI + FSM 分工及手写开发要求记录在 `DECISIONS.md`；GDD 的旧时间建议已同步。六维30点、32×倍率及评分参数仍明确标为原型建议。当前任务授权仅覆盖 T1，不含 T2 及后续阶段。
 
 ### 参考资料（按需查阅）
 
@@ -826,3 +818,9 @@ git commit -m "docs: define T1 manual development guide"
 ---
 
 **T1 的任务：让磁核市的时间流动，让两个虚拟人物能够独立而协调地生活。**
+
+### 实施状态
+
+- 已实现：GameClock、角色状态与 PERSONA 原型、Action FSM、资源预约、即时命令、每日/每周日程、Utility AI、SimulationEngine、固定 Tick Controller、睡眠快进与整合调试面板。
+- 已验证：Godot 4.7.2 .NET console 版的 headless 导入、主场景启动、测试 runner 和全年105,120 Tick不变量；统计为364次 day_changed、11次 month_changed、1次 year_finished。
+- 未完成验收：Godot Standard 版验证、图形窗口/中文字体/响应式布局的人工检查。存档、真实职业经济、剧情、家具等不属于 T1。

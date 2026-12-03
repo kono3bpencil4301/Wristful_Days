@@ -42,7 +42,7 @@ horizontal_alignment = 1
 [node name="Stage" type="Label" parent="Center/Content"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 28
-text = "T0 工程基础 · 2018 · 磁核市"
+text = "T1 时间与角色模拟原型 · 2018 · 磁核市"
 horizontal_alignment = 1
 
 [node name="Characters" type="Label" parent="Center/Content"]
@@ -53,11 +53,16 @@ horizontal_alignment = 1
 
 [node name="Notice" type="Label" parent="Center/Content"]
 layout_mode = 2
-text = "启动验证场景 · 经营玩法尚未实现"
+text = "开发用模拟面板 · 原型数值不代表正式设定"
 horizontal_alignment = 1
+
+[node name="EnterSimulation" type="Button" parent="Center/Content"]
+layout_mode = 2
+text = "进入模拟调试"
 
 [node name="Quit" type="Button" parent="Center/Content"]
 layout_mode = 2
 text = "退出"
 
+[connection signal="pressed" from="Center/Content/EnterSimulation" to="." method="_on_enter_pressed"]
 [connection signal="pressed" from="Center/Content/Quit" to="." method="_on_quit_pressed"]

@@ -1,7 +1,10 @@
-extends SceneTree
+extends Node
 
 
-func _initialize() -> void:
+signal test_finished(passed: bool)
+
+
+func _ready() -> void:
 	var scene_path: String = ProjectSettings.get_setting("application/run/main_scene", "")
 	if scene_path.is_empty() or not ResourceLoader.exists(scene_path, "PackedScene"):
 		_fail("Main scene is missing: " + scene_path)
@@ -18,11 +21,27 @@ func _initialize() -> void:
 		instance.free()
 		_fail("Quit button is missing")
 		return
+	if instance.get_node_or_null("Center/Content/EnterSimulation") == null:
+		instance.free()
+		_fail("Simulation debug entry button is missing")
+		return
 	instance.free()
-	print("Smoke test passed: main scene and quit button load")
-	quit(0)
+	if not ResourceLoader.exists("res://ui/simulation_debug.tscn", "PackedScene"):
+		_fail("Simulation debug scene is missing")
+		return
+	var debug_scene: PackedScene = load("res://ui/simulation_debug.tscn") as PackedScene
+	if debug_scene == null:
+		_fail("Simulation debug scene failed to load")
+		return
+	var debug_instance: Node = debug_scene.instantiate()
+	if debug_instance == null:
+		_fail("Simulation debug scene failed to instantiate")
+		return
+	debug_instance.free()
+	print("Smoke test passed: bootstrap and simulation debug scenes load")
+	test_finished.emit(true)
 
 
 func _fail(message: String) -> void:
 	push_error(message)
-	quit(1)
+	test_finished.emit(false)

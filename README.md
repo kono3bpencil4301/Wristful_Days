@@ -2,9 +2,9 @@
 
 WristfulDays 是暂定项目代号。游戏计划以 2018 年的磁核市为舞台，让玩家同时管理同居的主播和画师，结合模拟经营与 Galgame。设计基线见 [GDD](docs/GDD.md)。
 
-当前为 T0 工程基础：只有启动占位场景和资源冒烟测试，没有可玩的经营内容。时钟、日程、职业、存档、剧情及其余系统均未实现。目标平台为 PC / Steam；尚未进行发行平台验证。
+当前正在实现 T1 时间与角色原型：已具备固定步进时钟、双角色行动/日程、基础自主行为、睡眠快进和开发调试面板；仍无经济、家具、正式内容或存档。T1 的全年 headless 测试通过，但 Standard 引擎和图形交互尚未验收。目标平台为 PC / Steam；尚未进行发行平台验证。
 
-在 Windows PowerShell 中，先将 `GODOT_BIN` 指向本机 Godot 4.x Standard 控制台程序：
+在 Windows PowerShell 中，先将 `GODOT_BIN` 指向本机 Godot 4.x console 程序：
 
 ```powershell
 $env:GODOT_BIN = 'C:\path\to\godot_console.exe'

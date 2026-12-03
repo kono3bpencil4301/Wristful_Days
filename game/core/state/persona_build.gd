@@ -10,7 +10,11 @@ var _trait_ids: Array[StringName] = []
 
 
 func _init(config: PersonaConfigScript = null) -> void:
-	_config = config if config != null else PersonaConfigScript.new()
+	if config == null:
+		_config = PersonaConfigScript.new()
+	else:
+		_config = config.duplicate(true) as PersonaConfigScript
+		assert(_config != null, "PersonaConfig must be copyable.")
 	_config_is_valid = _config.validate()
 	if not _config_is_valid:
 		return
@@ -78,6 +82,20 @@ func snapshot() -> Dictionary:
 		"allocated_points": get_allocated_points(),
 		"remaining_points": get_remaining_points()
 	}
+
+
+func copy() -> PersonaBuild:
+	var config_copy: PersonaConfigScript = _config.duplicate(true) as PersonaConfigScript
+	var result: PersonaBuild = PersonaBuild.new(config_copy)
+	if not _config_is_valid:
+		return result
+	for id: StringName in _config.attribute_ids:
+		if not result.try_set_attribute(id, _attributes[id]):
+			push_error("PersonaBuild could not copy configured attribute: %s." % id)
+			return result
+	if not result.try_set_traits(_trait_ids):
+		push_error("PersonaBuild could not copy configured Traits.")
+	return result
 
 
 func get_action_bias(action_id: StringName, context: Dictionary) -> float:
