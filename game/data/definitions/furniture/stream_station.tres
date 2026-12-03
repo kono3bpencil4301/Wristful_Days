@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="FurnitureDef" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://core/spatial/furniture_def.gd" id="1"]
+[ext_resource type="Script" path="res://core/spatial/interaction_slot_def.gd" id="2"]
+
+[sub_resource type="Resource" id="Slot0"]
+script = ExtResource("2")
+slot_id = &"s0"
+offset = Vector2i(0, 1)
+capabilities = Array[StringName]([&"stream_workstation"])
+
+[resource]
+script = ExtResource("1")
+type_id = &"stream_station"
+footprint = Array[Vector2i]([Vector2i(0, 0)])
+exclusive_device = true
+slots = Array[ExtResource("2")]([SubResource("Slot0")])

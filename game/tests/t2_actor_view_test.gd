@@ -1,0 +1,51 @@
+extends Node
+signal test_finished(passed: bool)
+const ActorScene = preload("res://scenes/apartment/actor_view.tscn")
+const Controller = preload("res://core/simulation/simulation_controller.gd")
+const SimEngine = preload("res://core/simulation/simulation_engine.gd")
+const ActorState = preload("res://core/spatial/actor_spatial_state.gd")
+const Movement = preload("res://core/spatial/movement_service.gd")
+const Config = preload("res://core/spatial/movement_config.gd")
+const Grid = preload("res://core/spatial/grid_model.gd")
+var failures: int = 0
+
+func _ready() -> void:
+	var controller = Controller.new()
+	controller.set_engine(SimEngine.new())
+	var view = ActorScene.instantiate()
+	view.bind_visual_clock(controller)
+	var state = ActorState.new(&"streamer", Vector2i(3, 4))
+	var points := PackedVector2Array([Vector2(0, 0), Vector2(10, 0), Vector2(10, 10)])
+	view.play_committed_trajectory(points)
+	view._process(0.5)
+	_check(view.position.is_equal_approx(Vector2(5, 0)), "1x interpolates first path edge")
+	controller.set_paused(true)
+	view._process(5.0)
+	_check(view.position.is_equal_approx(Vector2(5, 0)), "pause freezes interpolation")
+	controller.set_paused(false)
+	controller.set_speed(2)
+	view._process(0.5)
+	_check(view.position.is_equal_approx(Vector2(10, 5)), "2x interpolates according to tick rate")
+	view._process(1.0)
+	_check(view.position.is_equal_approx(Vector2(10, 10)), "interpolation reaches end")
+	_check(state.cell == Vector2i(3, 4), "visual updates never mutate logical cell")
+	controller.set_paused(true)
+	view.play_committed_trajectory(points)
+	_check(view.position.is_equal_approx(points[-1]), "paused manual step displays committed endpoint")
+	var config = Config.new()
+	config.edges_per_tick = 2
+	var movement = Movement.new(config)
+	var actor = ActorState.new(&"artist", Vector2i.ZERO)
+	var grid = Grid.new(5, 2)
+	movement.set_path(actor, [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)], grid.revision)
+	movement.step_tick(actor, grid)
+	_check(actor.cell == Vector2i(2, 0), "configured movement budget controls logical movement")
+	view.free()
+	controller.free()
+	if failures == 0: print("T2 actor view interpolation passed")
+	test_finished.emit(failures == 0)
+
+func _check(condition: bool, message: String) -> void:
+	if not condition:
+		push_error(message)
+		failures += 1

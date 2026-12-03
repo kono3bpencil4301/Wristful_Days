@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/apartment/apartment_debug.tscn" id="1"]
+
+[ext_resource type="PackedScene" path="res://scenes/apartment/furniture_split_view.tscn" id="2"]
+
+[node name="LabDepth" instance=ExtResource("1")]
+lab_title = "T2 实验：遮挡排序（基础视图）"
+lab_mode = "depth"
+
+[node name="SplitFurniture" parent="DepthRoot" instance=ExtResource("2")]
+position = Vector2(960, 400)

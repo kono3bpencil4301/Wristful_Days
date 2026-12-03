@@ -3,8 +3,13 @@ extends RefCounted
 ## 每 Tick 推进逻辑格；场景插值只能读取提交后的轨迹。
 
 const Pathfinder = preload("res://core/spatial/pathfinder.gd")
+const DefaultConfig = preload("res://data/definitions/movement/default_movement.tres")
 var edges_per_tick: int = 4
 var _pathfinder = Pathfinder.new()
+
+func _init(config = DefaultConfig) -> void:
+	assert(config != null and config.edges_per_tick > 0)
+	edges_per_tick = config.edges_per_tick
 
 func set_path(actor, cells: Array, revision: int) -> bool:
 	if cells.is_empty() or cells[0] != actor.cell:
