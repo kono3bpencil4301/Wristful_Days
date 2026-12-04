@@ -62,3 +62,5 @@ Standard headless 短时运行公寓场景、10 个 lab、角色及家具模板�
 ## T2.11 稳定化
 
 `tools/test.ps1` 现额外检查所有 `.tscn` 和 `.tres` 的依赖、加载及场景实例化。真实公寓测试默认运行一天；30 天及全年通过 `res://tests/t2_real_apartment_runner.gd -- --days=30` 或 `--days=365` 独立执行，逐日统计写入 `user://`。测试结果、性能口径和人工验收步骤见 [T2 稳定化报告](tech/T2_Stabilization_Report.md)。
+
+2026-12-04 真实公寓布局 1、7、30、365 天测试通过；逐日 CSV 及每次测试的时长、内存和年终状态见 [T2 稳定化报告](tech/T2_Stabilization_Report.md)。

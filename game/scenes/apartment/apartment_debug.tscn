@@ -54,11 +54,6 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 30
 text = "公寓与交互调试"
 
-[node name="Info" type="Label" parent="CanvasLayer/Panel/Contents"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "左键寻路、右键切换阻挡。\n场景为可视化占位，尚未接入模拟。"
-
 [node name="Controls" type="HBoxContainer" parent="CanvasLayer/Panel/Contents"]
 layout_mode = 2
 
@@ -154,6 +149,29 @@ text = "移除已选"
 [node name="Exit" type="Button" parent="CanvasLayer/Panel/Contents"]
 layout_mode = 2
 text = "退出"
+
+[node name="InfoPanel" type="PanelContainer" parent="CanvasLayer"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -184.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="Scroll" type="ScrollContainer" parent="CanvasLayer/InfoPanel"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Info" type="Label" parent="CanvasLayer/InfoPanel/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+autowrap_mode = 3
+text = "左键寻路、右键切换阻挡。\n场景为可视化占位。"
 
 [connection signal="pressed" from="CanvasLayer/Panel/Contents/Exit" to="." method="_on_exit_pressed"]
 

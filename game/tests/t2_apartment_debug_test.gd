@@ -6,6 +6,23 @@ var failures: int = 0
 func _ready() -> void:
 	var scene = load("res://scenes/apartment/apartment_debug.tscn").instantiate()
 	add_child(scene)
+	await get_tree().process_frame
+	var controls_panel: Control = scene.get_node("CanvasLayer/Panel")
+	var info_panel: Control = scene.get_node("CanvasLayer/InfoPanel")
+	var info_scroll: ScrollContainer = scene.get_node("CanvasLayer/InfoPanel/Scroll")
+	var control_width: float = controls_panel.size.x
+	scene.info_label.text = "action_and_resource_state " .repeat(300)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_check(controls_panel.size.x == control_width, "长日志不会撑宽顶部控件")
+	_check(info_panel.get_global_rect().position.y > controls_panel.get_global_rect().end.y, "日志面板在顶部控件下方")
+	_check(info_scroll.get_v_scroll_bar().max_value > info_scroll.get_v_scroll_bar().page, "长日志可纵向滚动")
+	_check(info_panel.get_global_rect().end.y <= get_viewport().get_visible_rect().size.y, "日志面板限制在视口中")
+	var map_bottom: float = -INF
+	for corner: Vector2 in scene.map_view.projection.cell_corners(Vector2i(11, 9)):
+		map_bottom = maxf(map_bottom, (scene.map_view.get_global_transform_with_canvas() * corner).y)
+	_check(info_panel.get_global_rect().position.y > map_bottom, "底部日志不遮挡默认地图")
+	scene.info_label.text = scene._instructions()
 	_check(scene.apartment.furniture.size() == 7, "初始家具数量")
 	var finder = preload("res://core/spatial/pathfinder.gd").new()
 	for id in scene.apartment.furniture:
@@ -87,8 +104,61 @@ func _ready() -> void:
 	var new_id: StringName = scene.apartment.grid.get_owner(Vector2i(10, 7))
 	_check(new_id != &"" and scene.apartment.furniture[new_id].type_id == &"rest_chair", "已选家具类型随命令放置")
 	scene.queue_free()
+	await _test_debug_layout()
 	if failures == 0: print("T2 apartment debug UI tests passed")
 	test_finished.emit(failures == 0)
+
+# 用不同视口宽高比验证固定面板布局与输入分发；不依赖实际显示器分辨率。
+func _test_debug_layout() -> void:
+	for dimensions: Vector2i in [Vector2i(1920, 1080), Vector2i(1440, 1080), Vector2i(1920, 810)]:
+		var viewport := SubViewport.new()
+		viewport.size = dimensions
+		viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		add_child(viewport)
+		var scene = load("res://scenes/apartment/apartment_debug.tscn").instantiate()
+		viewport.add_child(scene)
+		var panel: Control = scene.get_node("CanvasLayer/Panel")
+		var bottom: Control = scene.get_node("CanvasLayer/InfoPanel")
+		var scroll: ScrollContainer = scene.get_node("CanvasLayer/InfoPanel/Scroll")
+		scene.info_label.text = "W".repeat(5000)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var panel_rect: Rect2 = panel.get_global_rect()
+		var bottom_rect: Rect2 = bottom.get_global_rect()
+		_check(is_equal_approx(bottom_rect.end.y, float(dimensions.y) - 24.0), "底部锚定 " + str(dimensions))
+		_check(bottom_rect.position.y > panel_rect.end.y and panel_rect.end.x <= dimensions.x, "底部日志不挡顶部操作 " + str(dimensions))
+		_check(scene.info_label.size.x <= scroll.size.x and scroll.get_h_scroll_bar().max_value <= scroll.get_h_scroll_bar().page, "长无空格文本不横向溢出 " + str(dimensions))
+		_check(scroll.get_v_scroll_bar().max_value > scroll.get_v_scroll_bar().page, "长无空格文本可纵向滚动 " + str(dimensions))
+		var bottom_y: float = -INF
+		for corner: Vector2 in scene.map_view.projection.cell_corners(Vector2i(11, 9)):
+			bottom_y = maxf(bottom_y, (scene.map_view.get_global_transform_with_canvas() * corner).y)
+		_check(bottom_rect.position.y > bottom_y, "底部日志不挡默认地图 " + str(dimensions))
+		# 将地图临时移动到底部面板下面，检验 GUI 消费点击而非恰好因越界未触发。
+		var cell := Vector2i(4, 4)
+		var local: Vector2 = scene.map_view.projection.cell_center(cell)
+		var original: Vector2 = scene.map_view.position
+		var target: Vector2 = bottom_rect.get_center()
+		var before: Vector2 = scene.map_view.get_global_transform_with_canvas() * local
+		scene.map_view.position += target - before
+		scene.map_view.selected = Vector2i(-1, -1)
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_LEFT
+		click.pressed = true
+		click.position = target
+		viewport.push_input(click, true)
+		await get_tree().process_frame
+		_check(scene.map_view.selected == Vector2i(-1, -1), "底部控件消费输入 " + str(dimensions))
+		click.pressed = false
+		viewport.push_input(click, true)
+		scene.map_view.position = original
+		click.position = scene.map_view.get_global_transform_with_canvas() * local
+		click.pressed = true
+		viewport.push_input(click, true)
+		await get_tree().process_frame
+		_check(scene.map_view.selected == cell, "地图区域仍可点击 " + str(dimensions))
+		viewport.queue_free()
+		await get_tree().process_frame
+
 
 func _check(value: bool, message: String) -> void:
 	if not value:
