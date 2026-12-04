@@ -1,3 +1,9 @@
+# 旧版 A1 人设草案（历史归档，非现行设计基线）
+
+> 本路径保留原始概念草案供历史回顾。现行版本见 [A1 双主角人物设定](../art/A1_Character_Design.md)、[GDD](../GDD.md) 和 [DECISIONS](../DECISIONS.md)。以下旧文中的候选姓名、相恋节点、人格及美术方案等状态均不得覆盖已确认决策。
+
+---
+
 # 《腱鞘炎情侣日记》· A1 双主角人物设定
 
 > **Wristful Days / Character Design**  
