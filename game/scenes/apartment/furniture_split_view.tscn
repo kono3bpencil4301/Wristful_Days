@@ -1,18 +1,30 @@
-[gd_scene format=3]
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/apartment/furniture_tile_view.tscn" id="1"]
 
 [node name="FurnitureSplit" type="Node2D"]
 y_sort_enabled = true
 
-[node name="BackAnchor" type="Node2D" parent="."]
+[node name="BackTile" parent="." instance=ExtResource("1")]
 position = Vector2(0, -16)
 
-[node name="Top" type="Polygon2D" parent="BackAnchor"]
-polygon = PackedVector2Array(-64, 0, 0, -32, 64, 0, 0, 32)
-color = Color(0.65, 0.51, 0.35, 1)
+[node name="LeftTile" parent="." instance=ExtResource("1")]
+position = Vector2(-32, 0)
 
-[node name="FrontAnchor" type="Node2D" parent="."]
+[node name="RightTile" parent="." instance=ExtResource("1")]
+position = Vector2(32, 0)
+
+[node name="FrontTile" parent="." instance=ExtResource("1")]
 position = Vector2(0, 16)
 
-[node name="Front" type="Polygon2D" parent="FrontAnchor"]
-polygon = PackedVector2Array(-64, -32, 0, 0, 64, -32, 64, -12, 0, 20, -64, -12)
-color = Color(0.39, 0.26, 0.18, 1)
+[node name="LeftFace" parent="BackTile/FrontAnchor/Front" index="0"]
+visible = false
+
+[node name="RightFace" parent="BackTile/FrontAnchor/Front" index="1"]
+visible = false
+
+[node name="RightFace" parent="LeftTile/FrontAnchor/Front" index="1"]
+visible = false
+
+[node name="LeftFace" parent="RightTile/FrontAnchor/Front" index="0"]
+visible = false

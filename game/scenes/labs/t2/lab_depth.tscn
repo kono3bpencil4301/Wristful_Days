@@ -12,13 +12,9 @@ lab_mode = "depth"
 position = Vector2(960, 400)
 
 [node name="SecondFurniture" parent="DepthRoot" instance=ExtResource("2")]
-position = Vector2(1040, 430)
+position = Vector2(1056, 448)
+modulate = Color(0.7, 0.85, 1.3, 1)
 
-[node name="Top" parent="DepthRoot/SecondFurniture/BackAnchor" index="0"]
-color = Color(0.45, 0.62, 0.78, 1)
-
-[node name="Front" parent="DepthRoot/SecondFurniture/FrontAnchor" index="0"]
-color = Color(0.25, 0.37, 0.55, 1)
 
 [node name="TallBack" type="Node2D" parent="DepthRoot"]
 position = Vector2(850, 370)

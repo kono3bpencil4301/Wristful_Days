@@ -26,6 +26,9 @@ func configure(instance, definition, projection) -> void:
 			_tiles[offset] = tile
 		_tiles[offset].position = projection.grid_to_local(Vector2(offset)) - projection.grid_to_local(Vector2.ZERO)
 		_tiles[offset].scale = projection.tile_size / Vector2(64.0, 32.0)
+		# 相邻占地格共用边，隐藏内部侧面以避免家具被画成分离的小块。
+		_tiles[offset].get_node("FrontAnchor/Front/LeftFace").visible = not offsets.has(offset + Vector2i.DOWN)
+		_tiles[offset].get_node("FrontAnchor/Front/RightFace").visible = not offsets.has(offset + Vector2i.RIGHT)
 	var direction: Vector2i = instance.rotated_offset(Vector2i.RIGHT)
 	var visual_direction: Vector2 = projection.grid_to_local(Vector2(direction)) - projection.grid_to_local(Vector2.ZERO)
 	facing.rotation = visual_direction.angle()

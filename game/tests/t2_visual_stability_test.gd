@@ -80,16 +80,37 @@ func _ready() -> void:
 			var offset: Vector2i = cell - instance.anchor_cell
 			_check(furniture.get_visual_offsets().has(offset), "fragment corresponds to occupied cell %s at rotation %d" % [cell, angle])
 			if furniture._tiles.has(offset):
+				var fragment: Node2D = furniture._tiles[offset]
+				_check(fragment.get_node("FrontAnchor/Front/LeftFace").visible == not expected_cells.has(cell + Vector2i.DOWN), "internal left face follows footprint")
+				_check(fragment.get_node("FrontAnchor/Front/RightFace").visible == not expected_cells.has(cell + Vector2i.RIGHT), "internal right face follows footprint")
+			if furniture._tiles.has(offset):
 				var actual: Vector2 = furniture.position + furniture._tiles[offset].position
 				_check(actual.is_equal_approx(projection.cell_center(cell)), "fragment depth anchor follows projection at %s" % cell)
 	depth.queue_free()
 	var lab: Node = DepthLab.instantiate()
+	var lab_projection := IsoProjection.new()
+	var lab_floor: Node2D = lab.get_node("FloorLayer")
+	var lab_table: Node2D = lab.get_node("DepthRoot/SplitFurniture")
+	var lab_bed: Node2D = lab.get_node("DepthRoot/SecondFurniture")
+	var table_center: Vector2 = lab_projection.local_to_grid(lab_table.position - lab_floor.position)
+	var bed_center: Vector2 = lab_projection.local_to_grid(lab_bed.position - lab_floor.position)
+	_check(table_center.is_equal_approx(table_center.round()) and bed_center.is_equal_approx(bed_center.round()), "lab furniture centers align to the logical grid")
+	var table_cells: Array[Vector2i] = []
+	for x: int in [-1, 0]:
+		for grid_y: int in [-1, 0]:
+			table_cells.append(Vector2i(table_center) + Vector2i(x, grid_y))
+	for x: int in [-1, 0]:
+		for grid_y: int in [-1, 0]:
+			_check(not table_cells.has(Vector2i(bed_center) + Vector2i(x, grid_y)), "lab table and bed footprints do not overlap")
 	_check(lab.has_node("DepthRoot/TallBack/TallShape"), "occlusion lab includes a tall object")
-	_check(lab.has_node("DepthRoot/SplitFurniture/BackAnchor/Top") and lab.has_node("DepthRoot/SplitFurniture/FrontAnchor/Front"), "occlusion lab contains independent table back and front")
-	_check(lab.has_node("DepthRoot/SecondFurniture/BackAnchor/Top"), "occlusion lab includes overlapping multi-cell furniture")
-	var table_top: Polygon2D = lab.get_node("DepthRoot/SplitFurniture/BackAnchor/Top")
-	var bed_top: Polygon2D = lab.get_node("DepthRoot/SecondFurniture/BackAnchor/Top")
-	_check(table_top.color != bed_top.color, "bed and table use distinguishable placeholder colors")
+	for furniture_name: String in ["SplitFurniture", "SecondFurniture"]:
+		var furniture_root: Node2D = lab.get_node("DepthRoot/" + furniture_name)
+		_check(furniture_root.y_sort_enabled, "multi-cell furniture participates in Y-sort")
+		for tile_name: String in ["BackTile", "LeftTile", "RightTile", "FrontTile"]:
+			var fragment: Node2D = furniture_root.get_node(tile_name)
+			_check(fragment.y_sort_enabled and fragment.has_node("BackAnchor/Top") and fragment.has_node("FrontAnchor/Front"), "each occupied cell has independent front/back anchors")
+		_check(furniture_root.get_node("BackTile").position.y < furniture_root.get_node("FrontTile").position.y, "front and back tiles use different depth anchors")
+	_check(lab.get_node("DepthRoot/SplitFurniture").modulate != lab.get_node("DepthRoot/SecondFurniture").modulate, "bed and table use distinguishable placeholder colors")
 	lab.free()
 	var viewport := SubViewport.new()
 	viewport.size = Vector2i(1280, 720)
