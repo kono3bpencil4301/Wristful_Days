@@ -17,10 +17,10 @@ func plan(actor_ids: Array[StringName], action_def, apartment, reservations) -> 
 		for slot in definition.slots:
 			if not slot.capabilities.has(action_def.required_capability):
 				continue
-			var resource: StringName = StringName("furniture:%s:slot:%s" % [id, slot.slot_id])
+			var resource: StringName = ResourceReservations.furniture_slot_id(id, slot.slot_id)
 			if reservations.is_reserved(resource):
 				continue
-			var device: StringName = StringName("furniture:%s:device" % id) if definition.exclusive_device else &""
+			var device: StringName = ResourceReservations.furniture_device_id(id) if definition.exclusive_device else &""
 			if device != &"" and reservations.is_reserved(device): continue
 			candidates.append({"furniture": id, "slot": slot.slot_id, "cell": item.slot_cell(slot), "resource": resource, "device": device})
 	candidates.sort_custom(func(a, b): return str(a.resource) < str(b.resource))

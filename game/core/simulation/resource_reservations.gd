@@ -4,6 +4,19 @@ extends RefCounted
 var _owners: Dictionary[StringName, int] = {}
 
 
+# 同一资源表负责生成空间资源键；编码分隔符防止不同家具或槽位碰撞。
+static func furniture_slot_id(furniture_id: StringName, slot_id: StringName) -> StringName:
+	return StringName("furniture:%s:slot:%s" % [_encode_component(furniture_id), _encode_component(slot_id)])
+
+
+static func furniture_device_id(furniture_id: StringName) -> StringName:
+	return StringName("furniture:%s:device" % _encode_component(furniture_id))
+
+
+static func _encode_component(value: StringName) -> String:
+	return String(value).replace("%", "%25").replace(":", "%3A")
+
+
 func can_reserve(ids: Array[StringName], instance_id: int) -> bool:
 	if instance_id <= 0:
 		return false

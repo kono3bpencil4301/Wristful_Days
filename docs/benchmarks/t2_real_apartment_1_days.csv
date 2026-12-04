@@ -1,0 +1,3 @@
+day,actor,work_minutes,rest_minutes,eat_minutes,sleep_minutes,movement_minutes,waiting_minutes,idle_minutes
+1,streamer,600,90,20,530,105,0,95
+1,artist,660,90,20,530,95,0,45

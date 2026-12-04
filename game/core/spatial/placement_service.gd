@@ -85,9 +85,18 @@ func undo() -> Dictionary:
 
 func _busy(id: StringName) -> bool:
 	if reservations == null: return false
-	var prefix := "furniture:%s:" % id
-	for key in reservations.snapshot():
-		if String(key).begins_with(prefix): return true
+	# ID 可包含命名空间分隔符；前缀匹配会把另一件家具的锁误认为本件。
+	if reservations.is_reserved(ResourceReservations.furniture_device_id(id)):
+		return true
+	if not apartment.furniture.has(id):
+		return false
+	var item: FurnitureInstance = apartment.furniture[id]
+	if not apartment.definitions.has(item.type_id):
+		return false
+	var definition: FurnitureDef = apartment.definitions[item.type_id]
+	for slot: InteractionSlotDef in definition.slots:
+		if slot != null and reservations.is_reserved(ResourceReservations.furniture_slot_id(id, slot.slot_id)):
+			return true
 	return false
 
 func _validate(candidate: FurnitureInstance, ignored_id: StringName) -> Dictionary:
@@ -111,12 +120,16 @@ func _validate(candidate: FurnitureInstance, ignored_id: StringName) -> Dictiona
 				var actor_cell: Vector2i = actor if actor is Vector2i else actor.cell
 				if cell == actor_cell: return _result(false, &"actor_present", cells)
 		grid.set_occupancy(cells, candidate.instance_id, definition.blocks_walk)
-	var pieces := apartment.furniture.duplicate()
-	if ignored_id != &"": pieces.erase(ignored_id)
-	if candidate != null: pieces[candidate.instance_id] = candidate
+	# 预览使用临时 ID：不得以该 ID 为键覆盖同名真实家具。
+	var pieces: Array[FurnitureInstance] = []
+	for id in apartment.furniture:
+		if id != ignored_id:
+			pieces.append(apartment.furniture[id])
+	if candidate != null:
+		pieces.append(candidate)
 	var targets: Array[Vector2i] = []
 	var capabilities := {}
-	for instance: FurnitureInstance in pieces.values():
+	for instance: FurnitureInstance in pieces:
 		var definition: FurnitureDef = apartment.definitions[instance.type_id]
 		var ids := {}
 		var positions := {}

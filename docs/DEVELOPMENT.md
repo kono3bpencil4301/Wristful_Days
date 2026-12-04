@@ -21,7 +21,7 @@ T1 原型最初使用 Godot 4.7.2 stable .NET console 版检查，之后已用 4
 
 Git 跟踪场景、脚本、资源及 Godot UID 文件，忽略 `.godot/`、输出与本地秘密。`git lfs version` 显示本机 LFS 3.7.1；`.gitattributes` 对 PSD、PSB、WAV、FLAC 配置 LFS。使用前在自己的 Git 环境运行 `git lfs install` 并检查 `git lfs track`；协作者需要 LFS 才能取得完整文件。本轮不提交大文件。编辑源文件放 `source_assets/`，运行时资源放 `game/assets/`；引入第三方资产前记录来源和授权。
 
-CI 尚未配置：先验证并固定 Standard 引擎版本及可信下载来源，再执行相同检查。不要提交密钥、个人绝对路径或生成缓存。
+CI 工作流使用官方 Godot 4.7.2 Standard 发行包并核验 SHA-256，远程运行状态需查看 GitHub Actions；本地检查不能证明远程成功。不要提交密钥、个人绝对路径或生成缓存。
 
 ## 2026-12-03 本机验证记录
 
@@ -58,3 +58,7 @@ Standard headless 短时运行公寓场景、10 个 lab、角色及家具模板�
 新增场景资源检查：16 个 `.tscn` 可加载和实例化，9 个 `.tres` 可加载，未发现缺失依赖；此检查未将全部场景加入场景树。公寓、10 个实验和角色/家具模板曾分别短时无头启动。角色插值及交互实验的自动测试已加入统一入口。
 
 全年空间自主模拟：Godot 4.7.2 stable .NET console，`--headless --path game --script res://tests/t2_autonomy_runner.gd -- --days=365`，105120 Tick、429.459 秒、退出码 0。主播直播3253次、进食525次、睡眠365次；画师绘画3841次、进食525次、睡眠365次；行动失败0，最长排队0 Tick，最长无行动分别17和1 Tick。精力范围分别49.1–100、53.6–100；饥饿范围0.4–68、1.2–66。该次为固定人格及合成完备家具，不能证明实际公寓或难度平衡。自行运行可将365改为30；常规测试只运行7天。
+
+## T2.11 稳定化
+
+`tools/test.ps1` 现额外检查所有 `.tscn` 和 `.tres` 的依赖、加载及场景实例化。真实公寓测试默认运行一天；30 天及全年通过 `res://tests/t2_real_apartment_runner.gd -- --days=30` 或 `--days=365` 独立执行，逐日统计写入 `user://`。测试结果、性能口径和人工验收步骤见 [T2 稳定化报告](tech/T2_Stabilization_Report.md)。

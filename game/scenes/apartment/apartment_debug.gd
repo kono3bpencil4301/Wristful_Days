@@ -7,6 +7,7 @@ const Port = preload("res://core/spatial/spatial_action_port.gd")
 const Instance = preload("res://core/spatial/furniture_instance.gd")
 const SimEngine = preload("res://core/simulation/simulation_engine.gd")
 const FurnitureTemplate = preload("res://scenes/apartment/furniture_view.tscn")
+const DepthSorter = preload("res://scenes/apartment/depth_sorter.gd")
 const ExampleBed = preload("res://data/definitions/furniture/lab_bed.tres")
 const Placement = preload("res://core/spatial/placement_service.gd")
 const ExampleBlock = preload("res://data/definitions/furniture/lab_block.tres")
@@ -146,7 +147,7 @@ func _setup_simulation() -> void:
 		pair[1].set_projected_position(map_view.position + map_view.projection.cell_center(start_cell))
 
 func _on_tick_committed(snapshot: Dictionary, events: Array) -> void:
-	_update_actors()
+	_update_actors(events)
 	_sync_furniture()
 	map_view.queue_redraw()
 	if map_view.has_hover: _update_preview(map_view.hovered, false)
@@ -158,23 +159,42 @@ func _on_tick_committed(snapshot: Dictionary, events: Array) -> void:
 	info_label.text = "分钟：%d   双方实际睡眠：%s\n行动：%s\n资源：%s" % [snapshot.clock.elapsed_minutes, engine.both_sleeping(), str(snapshot.scheduler.running_actions), str(snapshot.scheduler.resource_owners)] + last_result
 
 func _sync_furniture() -> void:
+	var changed: bool = false
 	for id in furniture_views.keys():
 		if not apartment.furniture.has(id):
 			furniture_views[id].queue_free()
 			furniture_views.erase(id)
+			changed = true
 	for id in apartment.furniture:
 		if not furniture_views.has(id):
 			var view = FurnitureTemplate.instantiate()
 			view.instance_id = id
+			view.set_meta("depth_id", "furniture:" + String(id))
 			$DepthRoot.add_child(view)
 			furniture_views[id] = view
+			changed = true
 		var item = apartment.furniture[id]
 		furniture_views[id].position = map_view.position + map_view.projection.cell_center(item.anchor_cell)
 		furniture_views[id].configure(item, apartment.definitions[item.type_id], map_view.projection)
+	if changed:
+		DepthSorter.stabilize_children($DepthRoot)
 
-func _update_actors() -> void:
+func _update_actors(events: Array) -> void:
+	var stopped: Dictionary = {}
+	var year_finished: bool = false
+	for event: Dictionary in events:
+		if event.type == &"year_finished":
+			year_finished = true
+		elif event.type in [&"action_canceled", &"action_failed"]:
+			for actor_id: StringName in event.actor_ids:
+				stopped[actor_id] = true
 	for pair: Array in [[&"streamer", streamer_view], [&"artist", artist_view]]:
 		var actor = apartment.actors[pair[0]]
+		if year_finished or stopped.has(pair[0]):
+			# 逻辑已提交的格为真值，取消后不再播放旧轨迹。
+			pair[1].set_projected_position(map_view.position + map_view.projection.cell_center(actor.cell))
+			previous_actor_cells[pair[0]] = actor.cell
+			continue
 		if previous_actor_cells.get(pair[0]) == actor.cell: continue
 		var points: PackedVector2Array = []
 		for cell: Vector2i in actor.last_trajectory:

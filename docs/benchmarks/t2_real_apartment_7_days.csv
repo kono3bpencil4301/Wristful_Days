@@ -1,0 +1,15 @@
+day,actor,work_minutes,rest_minutes,eat_minutes,sleep_minutes,movement_minutes,waiting_minutes,idle_minutes
+1,streamer,600,90,20,530,105,0,95
+1,artist,660,90,20,530,95,0,45
+2,streamer,480,90,40,660,90,0,80
+2,artist,600,150,40,505,110,0,35
+3,streamer,540,150,20,340,120,0,270
+3,artist,600,150,20,495,100,0,75
+4,streamer,540,150,40,505,120,0,85
+4,artist,600,180,40,465,110,0,45
+5,streamer,480,150,20,470,105,0,215
+5,artist,600,180,20,490,105,0,45
+6,streamer,540,150,40,485,120,0,105
+6,artist,600,150,40,500,105,0,45
+7,streamer,480,90,20,690,80,0,80
+7,artist,660,180,20,435,110,0,35

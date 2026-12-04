@@ -5,8 +5,31 @@
 [ext_resource type="PackedScene" path="res://scenes/apartment/furniture_split_view.tscn" id="2"]
 
 [node name="LabDepth" instance=ExtResource("1")]
-lab_title = "T2 实验：遮挡排序（基础视图）"
+lab_title = "T2 实验：遮挡排序（脚底 / 分片实验）"
 lab_mode = "depth"
 
 [node name="SplitFurniture" parent="DepthRoot" instance=ExtResource("2")]
 position = Vector2(960, 400)
+
+[node name="SecondFurniture" parent="DepthRoot" instance=ExtResource("2")]
+position = Vector2(1040, 430)
+
+[node name="Top" parent="DepthRoot/SecondFurniture/BackAnchor" index="0"]
+color = Color(0.45, 0.62, 0.78, 1)
+
+[node name="Front" parent="DepthRoot/SecondFurniture/FrontAnchor" index="0"]
+color = Color(0.25, 0.37, 0.55, 1)
+
+[node name="TallBack" type="Node2D" parent="DepthRoot"]
+position = Vector2(850, 370)
+
+[node name="TallShape" type="Polygon2D" parent="DepthRoot/TallBack"]
+polygon = PackedVector2Array(-28, 0, -28, -135, 28, -135, 28, 0)
+color = Color(0.48, 0.3, 0.63, 1)
+
+[node name="DepthHelp" type="Label" parent="CanvasLayer"]
+offset_left = 24.0
+offset_top = 400.0
+offset_right = 1100.0
+offset_bottom = 470.0
+text = "左键移动脚底；R切换角色。经过棕色桌面、蓝色床铺的前后和侧面及紫色高柜，检查分片遮挡。"

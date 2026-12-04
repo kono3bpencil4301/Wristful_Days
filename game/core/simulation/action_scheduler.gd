@@ -463,6 +463,8 @@ func _release_instance(instance: ActionInstanceScript) -> void:
 	for actor_id: StringName in instance.participants:
 		if _running_by_actor.get(actor_id, 0) == instance.instance_id:
 			_running_by_actor.erase(actor_id)
+	# 终结结果已经转为事件；旧 ID 的重复取消仍返回空，避免保留全部历史实例。
+	_instances.erase(instance.instance_id)
 
 
 func _miss_event(request: Dictionary, now_minute: int, reason: StringName) -> Dictionary:

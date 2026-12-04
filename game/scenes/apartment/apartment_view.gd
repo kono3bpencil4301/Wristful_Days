@@ -19,14 +19,18 @@ signal cell_selected(cell: Vector2i)
 signal cell_hovered(cell: Vector2i)
 signal grid_changed
 
+## 输入事件的位置属于视口坐标；逆变换包含画布伸缩、相机及节点自身变换。
+func viewport_to_cell(viewport_position: Vector2) -> Vector2i:
+	return projection.pick_cell(get_global_transform_with_canvas().affine_inverse() * viewport_position)
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
-		hovered = projection.pick_cell(get_local_mouse_position())
+		hovered = viewport_to_cell(event.position)
 		has_hover = true
 		cell_hovered.emit(hovered)
 		queue_redraw()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		var cell: Vector2i = projection.pick_cell(get_local_mouse_position())
+		var cell: Vector2i = viewport_to_cell(event.position)
 		if cell.x >= 0 and cell.y >= 0 and cell.x < grid_size.x and cell.y < grid_size.y:
 			selected = cell
 			var result: Dictionary = pathfinder.find_path(grid, path_start, cell)
@@ -36,7 +40,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			cell_selected.emit(cell)
 			queue_redraw()
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_RIGHT:
-		var cell: Vector2i = projection.pick_cell(get_local_mouse_position())
+		var cell: Vector2i = viewport_to_cell(event.position)
 		if allow_wall_edit and grid.is_inside(cell) and cell != path_start:
 			grid.set_wall(cell, not grid.is_wall(cell))
 			var result: Dictionary = pathfinder.find_path(grid, path_start, selected)

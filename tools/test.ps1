@@ -6,4 +6,6 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 & $env:GODOT_BIN --headless --path $project --quit-after 5
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 & $env:GODOT_BIN --headless --path $project --script res://tests/test_runner.gd
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+& $env:GODOT_BIN --headless --path $project --script res://tests/resource_check.gd
 exit $LASTEXITCODE

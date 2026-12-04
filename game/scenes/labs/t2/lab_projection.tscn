@@ -1,7 +1,19 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/apartment/apartment_debug.tscn" id="1"]
+
+[ext_resource type="Script" path="res://scenes/labs/t2/projection_camera.gd" id="2"]
 
 [node name="LabProjection" instance=ExtResource("1")]
 lab_title = "T2 实验：投影与鼠标拾取（基础视图）"
 lab_mode = "projection"
+
+[node name="Camera2D" parent="." index="1"]
+script = ExtResource("2")
+
+[node name="ProjectionHelp" type="Label" parent="CanvasLayer"]
+offset_left = 24.0
+offset_top = 400.0
+offset_right = 900.0
+offset_bottom = 450.0
+text = "方向键平移相机；+ / - 缩放；点击地砖查看拾取坐标"
